@@ -61,3 +61,5 @@ __pycache__/
 Thumbs.db
 
 # Keep sdkconfig*.defaults, idf_component.yml and source assets versioned.
+
+/tools/device/node_modules/

@@ -1,0 +1,11 @@
+{
+  "name": "wm100-mosaico-showcase",
+  "private": true,
+  "scripts": {
+    "build": "node build-viewer.cjs"
+  },
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.174.0"
+  }
+}

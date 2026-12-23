@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26.94mm" height="3.53mm" viewBox="0 0 2694 353">
+<title>ESP-Mosaico H1 · right</title>
+<rect width="2694" height="353" fill="#fcfcfa"/>
+<g font-family="Arial, Helvetica Neue, sans-serif" font-size="145" text-anchor="middle">
+<text x="677.5" y="142.0" fill="#171514" font-size="139">CODEC</text>
+<text x="1480.9" y="142.0" fill="#171514" font-size="139">38</text>
+<text x="1882.6" y="142.0" fill="#171514" font-size="139">UART</text>
+<rect x="2150.4" y="8" width="267.8" height="168.5" fill="#171514"/>
+<text x="2284.3" y="138.4" fill="#ffffff" font-size="129">IN</text>
+<rect x="2418.2000000000003" y="8" width="267.8" height="168.5" fill="#eb3c0a"/>
+<text x="2552.1" y="138.4" fill="#ffffff" font-size="129">3V</text>
+<text x="141.9" y="310.5" fill="#171514" font-size="139">46</text>
+<text x="409.7" y="310.5" fill="#171514" font-size="139">47</text>
+<text x="677.5" y="310.5" fill="#171514" font-size="139">11</text>
+<text x="945.3" y="310.5" fill="#171514" font-size="139">10</text>
+<text x="1213.1" y="310.5" fill="#171514" font-size="139">39</text>
+<text x="1480.9" y="310.5" fill="#171514" font-size="139">5</text>
+<text x="1748.7" y="310.5" fill="#171514" font-size="139">1</text>
+<text x="2016.5" y="310.5" fill="#171514" font-size="139">0</text>
+<rect x="2150.4" y="176.5" width="267.8" height="168.5" fill="#eb3c0a"/>
+<text x="2284.3" y="306.9" fill="#ffffff" font-size="129">5V</text>
+<rect x="2418.2000000000003" y="176.5" width="267.8" height="168.5" fill="#171514"/>
+<text x="2552.1" y="299.1" fill="#ffffff" font-size="107">GND</text>
+</g>
+<path d="M 8 176.5 H 2686 M 1347.0 8 v 168.5 M 1614.8 8 v 168.5 M 2150.4 8 v 168.5 M 2418.2 8 v 168.5 M 275.8 176.5 v 168.5 M 543.6 176.5 v 168.5 M 811.4 176.5 v 168.5 M 1079.2 176.5 v 168.5 M 1347.0 176.5 v 168.5 M 1614.8 176.5 v 168.5 M 1882.6 176.5 v 168.5 M 2150.4 176.5 v 168.5 M 2418.2 176.5 v 168.5" stroke="#171514" fill="none" stroke-width="13"/>
+<rect x="8" y="8" width="2678" height="337" stroke="#171514" stroke-width="16" fill="none"/>
+</svg>

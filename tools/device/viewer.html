@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:">
+<title>WM-100 × ESP-Mosaico · 离线演示</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#ecf4f7;--accent:#5ce6cb;--muted:#a7b7c0;--line:#ffffff1d;--mono:'SFMono-Regular',Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#080d11;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse 55% 62% at 69% 45%,#1d3339 0%,#101a21 48%,#090f14 85%,#080d11)}
+main{width:min(100%,1580px);margin:auto;min-height:620px;height:100vh;height:100svh;max-height:1300px;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(20px,3.2vh,38px) clamp(24px,5.5vw,100px) clamp(20px,4vh,54px)}
+header,.brand,button,.tools,.mode,.index,nav,.guidance{display:flex;align-items:center}
+button{background:none;color:inherit;font:inherit;padding:0;border:0;user-select:none;-webkit-user-select:none;cursor:pointer;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+button:hover{color:#fff;background:#ffffff0d}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg{display:block;width:20px;height:20px;flex-shrink:0;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.65}
+header{justify-content:space-between;gap:16px;position:relative;z-index:2}
+.brand{gap:12px;font-weight:650;letter-spacing:-.035em;font-size:clamp(18px,1.62vw,26px)}
+.brand svg{width:31px;height:31px;stroke-width:3.1;color:var(--accent)}
+.brand i{font-size:.87em;font-weight:400;color:#81919b;font-style:normal;margin:0 .24em}
+.mode{gap:8px;font-size:13px;letter-spacing:.02em;color:var(--muted)}
+.mode svg{width:16px;height:16px}
+.scene{position:relative;display:grid;grid-template-columns:35% 65%;min-height:0}
+.info{align-self:center;position:relative;max-width:26em;padding:0 0 4vh 1.5vw;z-index:2;pointer-events:none}
+.index{font:500 14px var(--mono);color:#84959e;gap:10px}
+.index b{color:var(--accent);font-weight:600}
+.index .rule{display:block;width:59px;height:2px;border-radius:2px;background:#9ab5ba31}
+.index .rule i{display:block;height:2px;background:var(--accent);width:16.6666%;transition:width .22s ease}
+h1{font-size:clamp(42px,4.2vw,79px);line-height:1.2;margin:21px 0;font-weight:660;letter-spacing:-.04em}
+.description{font-size:clamp(16px,1.23vw,22px);line-height:1.85;font-weight:400;color:#b8c8d0;max-width:19.5em;min-height:4em;margin:0;text-wrap:pretty}
+.tools{gap:8px;margin-top:23px;pointer-events:auto;max-width:max-content}
+.tools button{font-weight:500;color:#d6e2e8;font-size:14px;padding:10px 15px;border-radius:23px;border:1px solid #b2cbd335}
+.tools svg{width:17px;height:17px}
+.tools button:hover{border-color:#99b2bf88}
+#stage{position:relative;isolation:isolate;min-height:0;display:grid;place-items:center;overflow:hidden}
+#stage::before{content:"";position:absolute;bottom:2%;left:17%;right:13%;height:12%;background:radial-gradient(ellipse closest-side,#000a,transparent);opacity:.9;filter:blur(11px);pointer-events:none}
+#model{display:block;width:100%;height:100%;cursor:grab;position:absolute;inset:0;outline-offset:-3px;touch-action:none}
+#model:active{cursor:grabbing}
+#fallback{display:none;width:min(72%,48vh);max-height:90%;aspect-ratio:1;object-fit:contain;border:clamp(12px,2vw,24px) solid #080b0e;outline:4px solid #eeeff1;position:relative;border-radius:13%;box-shadow:0 18px 38px #0008}
+#wait{color:var(--muted);font-size:14px;position:absolute;pointer-events:none}
+.static #fallback{display:block}
+.static #model,.static .tools{display:none}
+footer{position:relative;z-index:2}
+nav{width:min(100%,920px);margin:auto;background:#101920ed;border:1px solid #ffffff1c;border-radius:19px;padding:6px;gap:4px;box-shadow:0 12px 27px #0002}
+nav button{flex:1;white-space:nowrap;line-height:1.4;height:53px;border-radius:13px;color:#b9c9d0;font-size:16px;font-weight:520;gap:10px}
+nav button[aria-pressed=true]{color:#061b19;background:var(--accent);font-weight:650}
+.guidance{font-size:13px;color:#94a7b2;gap:10px;justify-content:center;line-height:1.6;margin:18px 0 0}
+.guidance svg{width:16px;height:16px}
+[hidden]{display:none!important}
+@media(min-width:1600px){main{min-height:620px}}
+@media(max-width:1000px){main{padding-inline:3.7vw}.description{font-size:15px}.info{padding-left:0}.tools{gap:5px}.tools button{padding:10px 12px;font-size:13px}nav button{font-size:15px;gap:7px}}
+@media(max-width:740px) and (orientation:portrait), (max-aspect-ratio: 19/22){
+ body{background:radial-gradient(ellipse 85% 45% at 55% 36%,#1e363c,#0e181e 65%,#080d11)}
+ main{height:100svh;min-height:620px;padding:20px clamp(14px,4.5vw,40px) max(18px,env(safe-area-inset-bottom))}.brand{gap:7px;font-size:clamp(15px,4.3vw,22px)}.brand svg{width:24px;height:24px}.mode{font-size:12px;gap:5px}.mode svg{width:14px}
+ .scene{grid-template-columns:1fr;grid-template-rows:1fr auto;padding-bottom:22px}
+ #stage{grid-row:1}
+ .info{padding:0;max-width:none;width:100%;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+ h1{font-size:clamp(27px,6vw,39px);margin:0}.description{font-size:14px;line-height:1.65;min-height:3.3em;max-width:none;grid-column:1/-1}
+ .index{display:none}.tools{grid-row:1;grid-column:2;margin:0}.tools button{font-size:12px;padding:8px 10px;gap:5px}
+ .tools svg{width:16px;height:16px}nav{padding:4px;border-radius:14px;gap:2px}
+ nav button{font-size:12px;gap:5px;flex-direction:column;height:59px;border-radius:11px}nav svg{height:21px;width:21px}
+ .guidance{font-size:12px;margin-top:13px;gap:7px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ main{height:100svh;min-height:333px;padding:13px 4vw}.brand{font-size:16px;gap:7px}.brand svg{width:24px;height:24px}
+ .scene{grid-template-columns:42% 58%}.info{padding:0}.index{font-size:11px}h1{font-size:28px;margin:10px 0}.description{font-size:13px;line-height:1.55;min-height:3.1em}
+ .tools{margin-top:12px}.tools button{font-size:12px;padding:7px 11px}
+ nav{padding:3px;border-radius:13px}nav button{height:38px;font-size:13px;gap:5px;border-radius:10px}nav svg{height:16px;width:16px}
+ .guidance{margin-top:6px;font-size:11px;line-height:1.25}
+}
+@media(max-width:740px) and (orientation:portrait){#stage::before{bottom:6%;left:5%;right:5%}}
+@media(max-width:350px){.mode svg{display:none}.brand{gap:3px}.tools button{padding:8px}.guidance{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v5m7-12v18m7-14v11"/></svg><span>WM-100 <i>×</i> ESP-Mosaico</span></div>
+<div class="mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM7 21h10M12 18v3"/></svg>离线演示</div>
+</header>
+<div class="scene">
+<section class="info">
+<div class="index" aria-hidden="true"><b id="number">01</b><span class="rule"><i id="progress"></i></span>06</div>
+<h1 id="heading" aria-live="polite">3D 刀路</h1>
+<p class="description" id="description"></p>
+<div class="tools">
+<button id="front" type="button" title="正面查看屏幕"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="7" y="7" width="10" height="10" rx="1.4"/></svg>正面</button>
+<button id="reset" type="button" title="恢复初始角度和缩放"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .6 6"/></svg>复位</button>
+</div>
+</section>
+<div id="stage">
+<div id="wait" role="status">正在载入模型…</div>
+<canvas id="model" tabindex="0" aria-label="ESP-Mosaico 三维外观。拖动或使用方向键旋转，滚轮、双指或加减键缩放。"></canvas>
+<img id="fallback" alt="ESP-Mosaico 屏幕截图">
+</div>
+</div>
+<footer>
+<nav id="screens" aria-label="切换设备画面"></nav>
+<p class="guidance" id="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16M4 12l3-3M4 12l3 3m13-3-3-3m3 3-3 3M12 4l-3 3m3-3 3 3M12 20l-3-3m3 3 3-3"/></svg>拖动旋转 · 滚轮或双指缩放 · 界面仅供预览</p>
+</footer>
+</main>
+<!--THREE_LICENSE-->
+<!--DATA-->
+<!--VIEWER-->
+</body>
+</html>
