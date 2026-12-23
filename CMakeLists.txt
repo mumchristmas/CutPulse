@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.16)
+set(MOSAICO_UTILS_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../submodule/esp-mosaico-utils")
+set(MOSAICO_BSP_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../submodule/esp-mosaico-bsp")
+set(MOSAICO_ESP_IRIS_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../submodule/esp-mosaico-utils/ESP-Iris")
+if(NOT SDKCONFIG)
+    set(SDKCONFIG "${CMAKE_BINARY_DIR}/sdkconfig")
+endif()
+if(NOT SDKCONFIG_DEFAULTS)
+    set(SDKCONFIG_DEFAULTS "sdkconfig.defaults;sdkconfig.application.defaults")
+endif()
+include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/gsp_compiler.cmake")
+list(APPEND EXTRA_COMPONENT_DIRS
+    "${MOSAICO_ESP_IRIS_ROOT}/components/esp_iris"
+    "${MOSAICO_UTILS_ROOT}/mosaico-tools/components/esp_mosaico_app_recovery"
+    "${MOSAICO_UTILS_ROOT}/mosaico-tools/components/esp_mosaico_gsp_bundle"
+    "${MOSAICO_UTILS_ROOT}/mosaico-tools/components/esp_mosaico_gsp_iris")
+include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/mosaico_idf_project.cmake")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/version.txt")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/version.txt" WM_RELEASE LIMIT_COUNT 1)
+if(NOT WM_RELEASE MATCHES "^[0-9]+[.][0-9]+[.][0-9]+$")
+    message(FATAL_ERROR "Expected MAJOR.MINOR.PATCH in version.txt")
+endif()
+set(PROJECT_VER "${WM_RELEASE}")
+project(wm100 VERSION "${WM_RELEASE}")
+# The ESP-IDF wrapper may clear CMake's PROJECT_VERSION. Iris uses this name.
+set(PROJECT_VERSION "${WM_RELEASE}")
+# ESP-IDF remaps __FILE__ in the project and IDF roots. Also cover the
+# separately checked out Vibe components, without changing the SDK.
+get_filename_component(wm_external "${CMAKE_CURRENT_SOURCE_DIR}/../../submodule" ABSOLUTE)
+idf_build_get_property(wm_components BUILD_COMPONENTS)
+foreach(component IN LISTS wm_components)
+    idf_component_get_property(wm_dir "${component}" COMPONENT_DIR)
+    string(FIND "${wm_dir}/" "${wm_external}/" wm_prefix)
+    if(wm_prefix EQUAL 0)
+        idf_component_get_property(wm_lib "${component}" COMPONENT_LIB)
+        get_target_property(wm_type "${wm_lib}" TYPE)
+        if(wm_type STREQUAL "STATIC_LIBRARY")
+            target_compile_options(${wm_lib} PRIVATE "-fmacro-prefix-map=${wm_external}=vibe")
+        endif()
+    endif()
+endforeach()
+include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/system_update.cmake")

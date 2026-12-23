@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1017">
+<title>加工记录 · Mosaico</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/view.css">
+<script defer src="/view.js"></script>
+</head><body>
+<header>
+  <div class="brand"><i class="signal" aria-hidden="true"></i>Mosaico</div>
+  <span class="separator"></span><strong>加工记录</strong>
+  <span id="state">局域网访问</span>
+  <button id="logout" hidden>退出</button>
+</header>
+<section id="gate">
+  <form id="login" autocomplete="off">
+    <div class="badge">WM-100 &nbsp; / &nbsp; MOSAICO</div>
+    <h1>打开加工记录</h1>
+    <p>在 Mosaico 的「连接 → 网页访问」查看 8 位访问码，或直接用手机扫描屏幕上的二维码。</p>
+    <label for="pin">浏览器访问码</label>
+    <input id="pin" inputmode="numeric" autocomplete="off" required maxlength="9" placeholder="0000 0000">
+    <button class="accent" id="enter">连接设备</button>
+    <p role="alert" id="loginError"></p>
+    <small>仅在可信局域网内使用 · 闲置 30 分钟自动关闭</small>
+  </form>
+</section>
+<div id="app" hidden>
+  <nav>
+    <div class="row"><h2>板载记录</h2><button class="quiet" id="refresh">刷新</button></div>
+    <div class="space"><meter id="storage" min="0" max="1" value="0"></meter><small id="space"></small></div>
+    <div id="jobs"></div>
+    <button id="more" hidden>加载更早记录</button>
+    <small id="skipped"></small>
+  </nav>
+  <main>
+    <div id="notice" role="status" hidden></div>
+    <div id="blank" class="empty">正在读取板载目录…</div>
+    <article id="record" hidden>
+      <div class="row title">
+        <div><div class="badge" id="file"></div><h1 id="title"></h1></div>
+        <div class="actions">
+          <button class="accent" id="raw"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载原始文件</button>
+          <button id="csv">导出点云 CSV</button>
+          <button id="del" class="danger">删除</button>
+        </div>
+      </div>
+      <div id="loading" hidden><progress id="progress" value="0" max="1"></progress><p id="transfer"></p></div>
+      <div id="viewer" hidden>
+        <div class="stats">
+          <div><small>显示点数 / 全部</small><b id="npoints"></b></div>
+          <div><small>主轴峰值</small><b id="peak"></b></div>
+          <div><small>进给峰值</small><b id="feed"></b></div>
+          <div><small>有频谱的点</small><b id="sounds"></b></div>
+        </div>
+        <div class="filters">
+          <div id="tools" role="group" aria-label="刀号"></div>
+          <select id="ops" aria-label="工序"></select>
+        </div>
+        <section id="plot">
+          <div class="row plotHeader">
+            <div id="metrics" role="group" aria-label="点云着色">
+              <button data-m="0" class="selected">S 主轴负载</button><button data-m="1">进给</button><button data-m="2">声强</button><button data-m="3">主峰频率</button>
+            </div>
+            <div class="view"><button data-view="iso">复位</button><button data-view="xy">XY</button><button data-view="xz">XZ</button><button data-view="yz">YZ</button></div>
+          </div>
+          <div id="stage">
+            <canvas id="cloud" aria-label="刀尖三维点云，拖动旋转，滚轮缩放，点击取点"></canvas>
+            <div id="viewInfo"></div><div id="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div>
+            <div id="legend"><div><span id="units"></span><button class="quiet" id="range">增强对比</button></div><div class="ramp"></div><div id="ticks"></div></div>
+          </div>
+          <div class="row hints"><span class="desk">拖动旋转　滚轮缩放　右键拖动平移　点击取点</span><span class="mobile">拖动旋转 · 双指缩放和平移 · 轻触取点</span><span>灰色为缺测</span></div>
+        </section>
+        <section class="details">
+          <div id="inspect">
+            <div class="row"><h2>选中点</h2><span id="ordinal"></span><button id="prev" aria-label="前一点">‹</button><button id="next" aria-label="后一点">›</button></div>
+            <p id="opName"></p><div id="coords"></div>
+            <div id="values"></div>
+          </div>
+          <div id="bands">
+            <div class="row"><h2>声音频谱</h2><small id="fft"></small></div>
+            <canvas id="spectrum" aria-label="96 带声音频谱，0 至 8 kHz"></canvas>
+          </div>
+        </section>
+        <footer id="integrity"></footer>
+      </div>
+    </article>
+  </main>
+</div>
+<dialog id="confirm">
+ <h2>从 Mosaico 删除记录？</h2><p id="which"></p>
+ <p>将永久删除板载原始文件，无法撤销。建议先下载备份。</p>
+ <div class="row"><button id="cancel" autofocus>取消</button><button id="erase">永久删除</button></div>
+</dialog>
+</body></html>

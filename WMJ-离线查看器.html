@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1017">
+<title>加工记录 · Mosaico</title>
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'"><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a1017;--panel:#101923;--line:#24313e;--lit:#52e4bf;--soft:#92a7bc;--ink:#eaf2fb;--hot:#ff9387;--num:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button,select,input{color:inherit;background:#16222f;border:1px solid #2c3b4a;border-radius:8px;font:inherit;padding:8px 13px;cursor:pointer;max-width:100%}
+button{font-weight:550;white-space:nowrap}
+button:enabled:hover,select:hover{background:#233345;border-color:#45596e}
+:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
+:disabled{opacity:.38;cursor:default}
+.accent,.accent:enabled:hover{background:var(--lit);border-color:transparent;color:#062d29}
+.accent:enabled:hover{background:#82f7d6}
+.quiet,button.danger{color:var(--soft);background:transparent;border-color:transparent}
+.quiet{padding:5px 7px}
+button.danger,#loginError{color:var(--hot)}
+button.selected,button.selected:hover{background:#123634;border-color:#226155;color:#72f3d2}
+small,.empty,.hints,footer{color:var(--soft);font-size:13px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,2vw,26px);font-weight:650;letter-spacing:.015em;overflow-wrap:anywhere}
+h2{font-size:16px}
+svg{vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;width:17px;height:17px;margin-right:6px}
+header,.row,.brand,.actions,.filters,#metrics,#tools,.view,.stats{display:flex;align-items:center;gap:8px}
+header{height:66px;border-bottom:1px solid var(--line);padding:0 2.2%;gap:18px}
+.brand{letter-spacing:-.03em;font-size:21px;font-weight:700;gap:16px;padding-left:9px}
+.signal{display:inline-block;width:5px;height:24px;background:var(--lit);border-radius:5px;box-shadow:-8px 0 0 -0.7px var(--lit),8px 0 0 -0.7px var(--lit);clip-path:polygon(-200% 26%,0 26%,0 0,100% 0,100% 17%,300% 17%,300% 83%,100% 83%,100% 100%,0 100%,0 74%,-200% 74%)}
+.separator{height:21px;width:1px;background:var(--line)}
+header strong{font-size:16px}
+#state{margin-left:auto;color:var(--soft);font-size:13px}
+#state.connected{color:var(--lit)}
+#state.connected:before{content:"";display:inline-block;border-radius:50%;width:7px;height:7px;background:currentColor;margin:0 8px 1px}
+#logout{padding:5px 13px;color:var(--soft)}
+#gate{min-height:calc(100dvh - 66px);display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#12313595,transparent 66%)}
+form,dialog{width:min(100%,425px);padding:32px;border:1px solid var(--line);background:var(--panel);border-radius:18px;box-shadow:0 15px 50px #0003}
+.badge{font:12px var(--num);color:var(--lit);letter-spacing:.07em;margin-bottom:6px}
+form p,dialog p{color:#adc0d2;line-height:1.8;margin:13px 0 22px;overflow-wrap:anywhere}
+form button,form input{width:100%;padding:12px;font-size:16px}
+form input{display:block;font:22px var(--num);letter-spacing:.18em;background:#0b131b;margin:8px 0 14px;cursor:text}
+form small{display:block;text-align:center;margin-top:20px}
+#loginError:empty{display:none}
+#app{display:grid;grid-template-columns:clamp(232px,20vw,315px) minmax(0,1fr);max-width:2100px;margin:auto}
+nav{background:#0e151e;border-right:1px solid var(--line);min-height:calc(100dvh - 66px);padding:21px 15px}
+.row{justify-content:space-between}
+nav>.row,.space{margin:0 8px}
+.space{margin-top:7px;margin-bottom:22px}
+meter,progress{width:100%;height:9px;accent-color:var(--lit);margin:5px 0}
+meter::-webkit-meter-bar{background:#253748;border:0}
+meter::-webkit-meter-optimum-value{background:var(--lit)}
+#jobs{display:grid;gap:10px}
+#jobs button{font-weight:400;text-align:left;background:transparent;display:grid;gap:7px;white-space:normal;overflow-wrap:anywhere;padding:15px 13px;border-color:var(--line);min-width:0}
+#jobs button:hover{background:#142231}
+#jobs button.selected{border-color:#27675e;background:linear-gradient(110deg,#133332,#102527)}
+#jobs strong{font-size:15px;color:var(--ink)}
+#jobs small{font:12px var(--num);letter-spacing:.015em}
+#jobs .selected small:first-child{color:var(--lit)}
+#more{margin:13px 0;width:100%}
+main{min-width:0;padding:26px clamp(18px,2.3vw,42px)}
+.title{gap:20px;flex-wrap:wrap}
+.actions{flex-wrap:wrap}
+.empty,#loading{padding:75px 5%;text-align:center}
+#loading progress{max-width:500px}
+#notice{margin-bottom:16px;background:#35281b;border:1px solid #6d512c;color:#ffd596;padding:11px 14px;border-radius:8px;overflow-wrap:anywhere}
+.stats{margin:24px 0;gap:0}
+.stats>div{flex:1;border-left:1px solid var(--line);padding-left:3%}
+.stats>div:first-child{padding-left:0;border:none}
+.stats b{font:600 clamp(17px,1.6vw,24px) var(--num);display:block;letter-spacing:-.035em;margin-top:5px}
+.stats b span{font:400 13px var(--num);color:var(--soft);letter-spacing:0}
+#peak{color:var(--lit)}
+.filters{justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+#tools{flex-wrap:wrap;gap:6px}
+#tools button{min-width:54px}
+#ops{max-width:min(100%,360px);width:280px;text-overflow:ellipsis}
+#plot,.details{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.plotHeader,.hints{padding:12px 16px;flex-wrap:wrap}
+.plotHeader{border-bottom:1px solid var(--line)}
+#metrics,.view{gap:4px}
+.plotHeader button{font-size:13px;padding:6px 12px}
+.plotHeader button:not(.selected){border-color:transparent;background:transparent;color:#b5c7da}
+.plotHeader button:hover{color:white;background:#1a2736}
+.view button{font-family:var(--num)}
+#stage{position:relative;height:clamp(370px,47vh,850px);background:radial-gradient(ellipse at 50% 52%,#132233 0%,#0a121c 73%);overflow:hidden}
+#cloud{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#cloud:active{cursor:grabbing}
+#viewInfo,#zoom,#legend{position:absolute;font:12px var(--num)}
+#viewInfo{pointer-events:none;left:18px;top:15px;color:var(--soft)}
+#zoom{display:grid;gap:6px;right:14px;top:14px}
+#zoom button{font-size:19px;line-height:25px;padding:3px;width:34px;background:#12202ce6}
+#legend{width:min(232px,55%);right:16px;bottom:14px;padding:5px 10px;background:#08111bcf;border-radius:7px}
+#legend>div{display:flex;justify-content:space-between;align-items:center}
+#range{font:12px sans-serif;padding:4px;color:var(--lit)}
+.ramp{height:6px;border-radius:4px;margin:4px 0 6px;background:linear-gradient(90deg,#5467ed,#3495ff,#10d8ce,#92e167,#ffcf50,#ff6549)}
+#ticks{color:#c0d0e1}
+.hints{font-size:12px;padding:9px 16px;border-top:1px solid var(--line)}
+.mobile{display:none}
+.details{margin-top:16px;display:grid;grid-template-columns:1.1fr 1fr}
+.details>div{min-width:0;padding:17px 20px}
+#ordinal{margin-left:auto;color:var(--soft);font:13px var(--num)}
+#prev,#next{font-size:21px;line-height:21px;width:32px;padding:3px}
+#opName{color:var(--lit);font-size:13px;margin:8px 0;overflow-wrap:anywhere}
+#coords,#values{display:flex;gap:4px 16px;flex-wrap:wrap;font:14px/1.7 var(--num)}
+#values{font-size:13px;color:#b4c6d7;margin-top:5px}
+#bands{border-left:1px solid var(--line)}
+#spectrum{display:block;width:100%;height:125px;margin-top:8px}
+footer{margin:16px 0}
+dialog{max-width:calc(100% - 32px);color:inherit}
+dialog::backdrop{background:#02080ecc}
+#erase{background:#eb7665;color:#24120f}
+@media(max-width:1050px){
+  .details{grid-template-columns:1fr}
+  #bands{border:0;border-top:1px solid var(--line)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .stats>div:nth-child(odd){border:none;padding-left:0}
+}
+@media(max-width:800px){
+  body{font-size:13px}
+  header{padding:0 15px;height:55px;gap:10px}
+  .brand{font-size:18px}
+  header strong{font-size:14px}
+  #state{font-size:11px}
+  #logout{padding:4px 8px}
+  #app{display:block}
+  nav{min-height:auto;padding:10px 14px;border:0;border-bottom:1px solid var(--line)}
+  nav>.row{margin:0}
+  nav h2{font-size:14px}
+  .space{margin:-24px 46px 9px 62px;text-align:right}
+  .space meter{display:none}
+  .space small{font-size:11px}
+  #jobs{display:flex;overflow-x:auto;scrollbar-width:thin}
+  #jobs button{min-width:min(100%,270px);gap:4px;padding:10px 12px}
+  main{padding:16px 12px}
+  .title{gap:12px}
+  .actions button,select{font-size:13px;padding:8px 10px}
+  .stats{margin:18px 3px}
+  .stats small,.stats b span{font-size:12px}
+  #ops{width:100%;max-width:none}
+  #tools{gap:5px}
+  #tools button{padding:7px 10px;min-width:42px}
+  .view,#metrics{width:100%;justify-content:space-between}
+  .plotHeader{padding:8px;gap:4px}
+  .plotHeader button{padding:7px 8px;font-size:12px}
+  #stage{height:clamp(330px,46svh,540px)}
+  #legend{right:8px;bottom:8px;width:61%}
+  #viewInfo{left:10px;top:12px}
+  .desk{display:none}
+  .mobile{display:inline}
+  .hints{font-size:11px;padding:9px}
+  .details>div{padding:12px}
+  #coords,#values{font-size:12px;gap:4px 9px}
+  form{padding:22px}
+}
+@media(max-width:390px){
+  header strong,header .separator{display:none}
+  #metrics button{padding:7px 4px}
+  #gate{padding:12px}
+  .actions{gap:2px}
+  .actions button{padding:8px}
+}
+#app{display:block;max-width:1400px}#input{width:min(95%,400px);margin:0 16px 12px}#intro{padding:20px 16px 12px}</style></head><body><header><div class="brand"><i class="signal"></i>Mosaico</div><span id="state">WMJ 离线查看器</span></header><div id="app"><p id="intro">选择已下载的 WMJ 原始文件。数据只在本机浏览器处理。</p><input id="input" type="file" accept=".wmj" aria-label="打开记录"><main>
+    <div id="notice" role="status" hidden></div>
+    <div id="blank" class="empty">等待选择加工记录</div>
+    <article id="record" hidden>
+      <div class="row title">
+        <div><div class="badge" id="file"></div><h1 id="title"></h1></div>
+        <div class="actions">
+          <button id="csv">导出点云 CSV</button>
+          
+        </div>
+      </div>
+      <div id="loading" hidden><progress id="progress" value="0" max="1"></progress><p id="transfer"></p></div>
+      <div id="viewer" hidden>
+        <div class="stats">
+          <div><small>显示点数 / 全部</small><b id="npoints"></b></div>
+          <div><small>主轴峰值</small><b id="peak"></b></div>
+          <div><small>进给峰值</small><b id="feed"></b></div>
+          <div><small>有频谱的点</small><b id="sounds"></b></div>
+        </div>
+        <div class="filters">
+          <div id="tools" role="group" aria-label="刀号"></div>
+          <select id="ops" aria-label="工序"></select>
+        </div>
+        <section id="plot">
+          <div class="row plotHeader">
+            <div id="metrics" role="group" aria-label="点云着色">
+              <button data-m="0" class="selected">S 主轴负载</button><button data-m="1">进给</button><button data-m="2">声强</button><button data-m="3">主峰频率</button>
+            </div>
+            <div class="view"><button data-view="iso">复位</button><button data-view="xy">XY</button><button data-view="xz">XZ</button><button data-view="yz">YZ</button></div>
+          </div>
+          <div id="stage">
+            <canvas id="cloud" aria-label="刀尖三维点云，拖动旋转，滚轮缩放，点击取点"></canvas>
+            <div id="viewInfo"></div><div id="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div>
+            <div id="legend"><div><span id="units"></span><button class="quiet" id="range">增强对比</button></div><div class="ramp"></div><div id="ticks"></div></div>
+          </div>
+          <div class="row hints"><span class="desk">拖动旋转　滚轮缩放　右键拖动平移　点击取点</span><span class="mobile">拖动旋转 · 双指缩放和平移 · 轻触取点</span><span>灰色为缺测</span></div>
+        </section>
+        <section class="details">
+          <div id="inspect">
+            <div class="row"><h2>选中点</h2><span id="ordinal"></span><button id="prev" aria-label="前一点">‹</button><button id="next" aria-label="后一点">›</button></div>
+            <p id="opName"></p><div id="coords"></div>
+            <div id="values"></div>
+          </div>
+          <div id="bands">
+            <div class="row"><h2>声音频谱</h2><small id="fft"></small></div>
+            <canvas id="spectrum" aria-label="96 带声音频谱，0 至 8 kHz"></canvas>
+          </div>
+        </section>
+        <footer id="integrity"></footer>
+      </div>
+    </article>
+  </main>
+</div>
+<script>"use strict";
+// WMJ1 is an immutable stream of 192-byte records, little endian.
+// Read plot coordinates only from CRC-verified samples with the PLOT bit.
+const stride = 192, HEAD = 0x314a4d57;
+const table = Uint32Array.from({length:256}, (_,i) => {
+  for (let k=0;k<8;k++) i=(i>>>1)^((i&1)?0xedb88320:0);
+  return i;
+});
+function parse(buffer, id) {
+  const v = new DataView(buffer), a = new Uint8Array(buffer), dec = new TextDecoder();
+  const u32 = i=>v.getUint32(i,true), i32=i=>v.getInt32(i,true);
+  const u16 = i=>v.getUint16(i,true), i16=i=>v.getInt16(i,true);
+  const name = i=>dec.decode(a.subarray(i,i+64)).split("\0")[0];
+  function valid(i) {
+    let c = -1;
+    for (let j=i;j<i+188;j++) c = (c>>>8)^table[(c^a[j])&255];
+    return (~c>>>0) === u32(i+188);
+  }
+  if (a.length<stride || !valid(0) || u32(0)!==HEAD || u32(4)!==id)
+    throw Error("文件头校验失败，已停止预览。可下载原始文件检查。");
+  const rows = Math.floor(a.length/stride);
+  const offsets = new Uint32Array(rows), parts = [], section = new Uint32Array(rows);
+  let count=0, frames=0, indices=0, end=false, partial=false, loss=0, gap=0, checked=1;
+  for (let i=stride;i+stride<=a.length;i+=stride) {
+    if (!valid(i)) break;
+    const kind=u32(i)-HEAD;
+    if (kind===1 && !indices) {
+      parts.push({start:count, n:0, tool:u32(i+20), ref:u32(i+16),
+                  opLine:u32(i+24), run:u32(i+96), program:name(i+100),
+                  name:name(i+32)||("L"+u32(i+28))});
+    } else if (kind===2 && !indices) {
+      const flags=a[i+187], op=parts[parts.length-1];
+      if (flags&1) {
+        if (!op || u16(i+182)!==op.tool) break;
+        section[count]=parts.length-1;
+        offsets[count++]=i;
+        op.n++;
+      }
+      if (flags&2) gap++;
+      frames++;
+    } else if (kind===3) {
+      const op=parts[indices];
+      if (!op || op.tool!==u32(i+20) || op.n!==u32(i+12) || op.ref!==u32(i+16)) break;
+      indices++;
+    } else if (kind===4 && i+stride===a.length) {
+      end=indices===parts.length && u32(i+4)===indices && u32(i+8)===frames &&
+          u32(i+12)===count;
+      loss=u32(i+16);
+      partial=!!u32(i+24) || loss>0;
+    } else break;
+    checked++;
+  }
+  const xyz=(i,k)=>i32(i+4+4*k)/1000;
+  function metric(i,m) {
+    if (m===0) return i16(i+18)===-32768?NaN:i16(i+18)/10;
+    if (m===1) return u16(i+16);
+    if (i16(i+20)===-32768) return NaN;
+    if (m===2) return i16(i+20)/10;
+    return u16(i+22)||NaN;
+  }
+  // Archived WMJ1 sections from 1.6 have all-zero reserved bytes.
+  const repeated=parts.some(p=>p.run>1);
+  for (const op of parts) {
+    if (op.program && op.program!==name(16)) op.name=op.program+" / "+op.name;
+    if (repeated && op.run) op.name="第 "+op.run+" 轮 · "+op.name;
+  }
+  return {a,offsets,section,parts,frames,count,loss,gap,checked,partial,end,
+          xyz,metric,u16,u32,i16,i32,start:u32(8)};
+}
+
+const $ = id=>document.getElementById(id);
+const set=(id,s)=>$(id).textContent=s;
+const fmt=n=>n.toLocaleString("en-US"), size=n=>(n/1048576).toFixed(2)+" MiB";
+const fileName=j=>String(j.id).padStart(8,"0")+".wmj";
+const tell=s=>{set("notice",s);$("notice").hidden=!s;};
+const clear=e=>e.replaceChildren();
+const units=["%","mm/min","dBFS","Hz"];
+const titles=["主轴负载","进给","声强","主峰频率"];
+let session="", next=0, jobs=[], current=null, data=null, raw=null;
+let loading=false, pending=null, lastUse=0, cut=-1, mode=0, enhance=true;
+let visible=new Uint32Array(), choice=-1;
+
+function button(label,fn,sel=false) {
+  const b=document.createElement("button");
+  b.textContent=label; b.onclick=fn; b.classList.toggle("selected",sel);
+  b.setAttribute("aria-pressed",String(sel));return b;
+}
+
+function save(blob,name) {
+  const a=document.createElement("a"), url=URL.createObjectURL(blob);
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+$("csv").onclick=()=>{
+  const d=data;
+  const cols=["ms","line","tool","operation_line","x_mm","y_mm","z_mm","feed_mm_min","S_pct",
+              "rms_dBFS","peak_Hz","rpm","rtt_ms","gap"];
+  const runs=d.parts.some(p=>p.run);
+  for (let k=0;k<96;k++) cols.push("band_"+k+"_dBFS");
+  if (runs) cols.push("run","section");
+  const chunks=["\ufeff"+cols.join(",")+"\r\n"];
+  let text="";
+  for (const idx of visible) {
+    const i=d.offsets[idx], op=d.parts[d.section[idx]];
+    const vals=[d.u32(i+120),d.u32(i+124),op.tool,op.opLine,
+      d.xyz(i,0),d.xyz(i,1),d.xyz(i,2),d.metric(i,1),d.metric(i,0),
+      d.metric(i,2),d.metric(i,3),d.u32(i+128),d.u16(i+184),+(!!(d.a[i+187]&2))];
+    const audio=Number.isFinite(vals[9]);
+    for (let k=0;k<96;k++) vals.push(audio?d.a[i+24+k]-96:"");
+    if (runs) vals.push(op.run,d.section[idx]+1);
+    text+=vals.map(x=>Number.isNaN(x)?"":x).join(",")+"\r\n";
+    if (text.length>256000) { chunks.push(text);text=""; }
+  }
+  chunks.push(text);
+  const suffix=$("ops").value!=="-1"?"-op"+(Number($("ops").value)+1):cut<0?"-all":"-T"+cut;
+  save(new Blob(chunks,{type:"text/csv;charset=utf-8"}),fileName(current).slice(0,8)+suffix+".csv");
+};
+
+function chooseTool(tool) {
+  cut=tool;clear($("tools"));clear($("ops"));
+  const tools=[...new Set(data.parts.filter(p=>p.n).map(p=>p.tool))];
+  for (const t of [-1,...tools]) {
+    $("tools").append(button(t<0?"全部刀具":"T"+t,()=>chooseTool(t),t===cut));
+  }
+  const options=data.parts.map((p,i)=>({...p,i})).filter(p=>tool<0||p.tool===tool);
+  $("ops").add(new Option("全部工序  ·  "+options.length+" 道","-1"));
+  for (const p of options) {
+    const opt=new Option("T"+p.tool+"　"+p.name+"  ·  "+fmt(p.n)+" 点",String(p.i));
+    opt.disabled=!p.n;
+    $("ops").add(opt);
+  }
+  filter();
+}
+$("ops").onchange=filter;
+function stat(id,value,unit) {
+  const label=document.createElement("span");
+  label.textContent=" "+unit;set(id,value);$(id).append(label);
+}
+let xyz,colors,center,limits;
+function filter() {
+  const d=data, op=Number($("ops").value);
+  const selected=new Uint32Array(d.count);
+  let n=0, audio=0, maxS=-Infinity, maxF=0;
+  choice=0;
+  const lo=[Infinity,Infinity,Infinity], hi=lo.map(x=>-x);
+  xyz=new Float32Array(3*d.count);
+  for (let idx=0;idx<d.count;idx++) {
+    const p=d.parts[d.section[idx]];
+    if ((cut>=0 && p.tool!==cut)||(op>=0 && d.section[idx]!==op)) continue;
+    const i=d.offsets[idx];
+    selected[n]=idx;
+    const s=d.metric(i,0);
+    if (s>maxS) {maxS=s;choice=n;}
+    maxF=Math.max(maxF,d.metric(i,1));
+    if (Number.isFinite(d.metric(i,2))) audio++;
+    for (let k=0;k<3;k++) {
+      const x=d.xyz(i,k);
+      xyz[n*3+k]=x;lo[k]=Math.min(lo[k],x);hi[k]=Math.max(hi[k],x);
+    }
+    n++;
+  }
+  visible=selected.subarray(0,n);
+  if (!n) {tell("该刀具没有已校验的点。");return;}
+  limits=[lo,hi];center=lo.map((v,i)=>(v+hi[i])/2);
+  stat("npoints",fmt(n),"/ "+fmt(d.count));
+  stat("peak",Number.isFinite(maxS)?maxS.toFixed(1):"—","%");
+  stat("feed",fmt(maxF),"mm/min");
+  stat("sounds",fmt(audio),"点");
+  colorize();reset("iso");inspect(choice);
+}
+const stops=[0x5467ed,0x3495ff,0x10d8ce,0x92e167,0xffcf50,0xff6549];
+const palette=Uint32Array.from({length:256},(_,i)=>{
+  const t=i/51, k=Math.min(4,Math.floor(t)), w=t-k;
+  const ch=b=>Math.round((1-w)*((stops[k]>>b)&255)+w*((stops[k+1]>>b)&255));
+  return (0xff000000 | ch(0)<<16 | ch(8)<<8 | ch(16))>>>0;
+});
+function colorize() {
+  const n=visible.length;
+  const vals=new Float32Array(n), levels=new Float32Array(n);
+  let count=0;
+  for (let j=0;j<n;j++) {
+    const v=data.metric(data.offsets[visible[j]],mode);
+    vals[j]=v;
+    if (Number.isFinite(v)) levels[count++]=v;
+  }
+  levels.subarray(0,count).sort();
+  const fullMin=levels[0], fullMax=levels[count-1];
+  let lo=levels[enhance?Math.floor(count*.02):0];
+  let hi=levels[enhance?Math.floor((count-1)*.99):count-1];
+  if (!(hi>lo)) {lo=fullMin;hi=fullMax;}
+  colors=Uint32Array.from(vals,x=>!Number.isFinite(x)?0xff796754:
+    palette[hi>lo?Math.max(0,Math.min(255,Math.round((x-lo)*255/(hi-lo)))):128]);
+  set("units",titles[mode]+"  "+units[mode]);
+  set("range",enhance?"增强对比":"全范围");
+  $("range").title=enhance?"2% 至 99% 分位数，点击显示全范围":"最小至最大，点击增强对比";
+  clear($("ticks"));
+  for (let k=0;k<3;k++) {
+    const el=document.createElement("span");
+    const v=lo+(hi-lo)*k/2, digits=mode===1||mode===3?0:1;
+    const prefix=k===0&&lo>fullMin?"≤":k===2&&hi<fullMax?"≥":"";
+    el.textContent=count?prefix+v.toFixed(digits):"—";
+    $("ticks").append(el);
+  }
+  redraw();
+}
+for (const b of $("metrics").children) b.onclick=()=>{
+  mode=Number(b.dataset.m);
+  for (const o of $("metrics").children) o.classList.toggle("selected",o===b);
+  colorize();
+};
+$("range").onclick=()=>{enhance=!enhance;colorize();};
+
+// Orthographic projection with a per-pixel depth and picking buffer.
+// Every visible sample is evaluated on each draw, including overlaps.
+// No geometry simplification, point budget, connecting lines or fake samples.
+const canvas=$("cloud"), ctx=canvas.getContext("2d");
+const layer=document.createElement("canvas"), ink=layer.getContext("2d");
+let angle,elevation,zoom,dx,dy,fit,span,grid;
+let pixels,pick,depth,raster,ratio=1,queued=false,selectedXY;
+function redraw() {
+  if (queued) return;
+  queued=true;
+  requestAnimationFrame(()=>{
+    queued=false;
+    if (data && visible.length && canvas.clientWidth) draw();
+  });
+}
+function reset(view) {
+  [angle,elevation]=({iso:[-.40,.77],xy:[0,Math.PI/2],xz:[0,0],yz:[-Math.PI/2,0]})[view];
+  zoom=1;dx=dy=0;
+  const ext=limits[1].map((x,k)=>x-limits[0][k]);
+  span=Math.max(.01,...ext);
+  const g=Math.pow(10,Math.floor(Math.log10(span/8)));
+  grid=g*[1,2,5,10].find(a=>a*g>=span/12);
+  const a=Math.abs(Math.cos(angle)), b=Math.abs(Math.sin(angle));
+  const w=a*ext[0]+b*ext[1], h=(b*ext[0]+a*ext[1])*Math.sin(elevation)+Math.cos(elevation)*ext[2];
+  fit=[Math.max(w,.08*span),Math.max(h,.08*span)];
+  redraw();
+}
+for (const b of document.querySelectorAll("[data-view]"))
+  b.onclick=()=>reset(b.dataset.view);
+function draw() {
+  ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(3000000/(canvas.clientWidth*canvas.clientHeight)));
+  const W=Math.max(1,Math.round(canvas.clientWidth*ratio)), H=Math.max(1,Math.round(canvas.clientHeight*ratio));
+  if (!pixels || W!==canvas.width || H!==canvas.height) {
+    canvas.width=layer.width=W; canvas.height=layer.height=H;
+    raster=ink.createImageData(W,H);pixels=new Uint32Array(raster.data.buffer);
+    pick=new Int32Array(W*H);depth=new Float32Array(W*H);
+  }
+  ctx.clearRect(0,0,W,H);
+  pixels.fill(0);pick.fill(-1);depth.fill(Infinity);
+  const scale=Math.min(W*.89/fit[0],H*.80/fit[1])*zoom;
+  const ox=W/2+dx*ratio, oy=H*.48+dy*ratio;
+  const co=Math.cos(angle), si=Math.sin(angle), ce=Math.cos(elevation), se=Math.sin(elevation);
+  const u=[co,si,0], v=[si*se,-co*se,-ce], z=[-si*ce,co*ce,-se];
+  const project=(x,y,q)=>[ox+scale*(x*u[0]+y*u[1]),oy+scale*(x*v[0]+y*v[1]+q*v[2])];
+  ctx.lineWidth=ratio*.8;
+  const plane=limits[0][2]-center[2]-.02*span;
+  const line=(a,b,color)=>{
+    ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
+  };
+  let step=grid;
+  while(step*scale<15*ratio) step*=2;
+  const half=Math.ceil(span*1.05/step)*step;
+  for (let t=-half;t<=half+.01*step;t+=step) {
+    const c=Math.abs(t)<step/2?"#2a4357":"#1a2d3e";
+    line(project(t,-half,plane),project(t,half,plane),c);
+    line(project(-half,t,plane),project(half,t,plane),c);
+  }
+  const r=Math.max(1,Math.round(ratio*Math.min(3,(visible.length<4000?1.65:1.1)*Math.sqrt(zoom))));
+  const offsets=[];
+  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)
+    if(x*x+y*y<=r*r+.5) offsets.push(y*W+x);
+  selectedXY=null;
+  for (let n=0;n<visible.length;n++) {
+    const x=xyz[3*n]-center[0], y=xyz[3*n+1]-center[1], q=xyz[3*n+2]-center[2];
+    const X=Math.round(ox+scale*(x*u[0]+y*u[1]));
+    const Y=Math.round(oy+scale*(x*v[0]+y*v[1]+q*v[2]));
+    if (X<r||X>=W-r||Y<r||Y>=H-r) continue;
+    if (n===choice) selectedXY=[X,Y];
+    const D=x*z[0]+y*z[1]+q*z[2], base=Y*W+X;
+    for (let p=0;p<offsets.length;p++) {
+      const j=base+offsets[p];
+      if (D<=depth[j]) {
+        depth[j]=D;pick[j]=n;pixels[j]=colors[n];
+      }
+    }
+  }
+  ink.putImageData(raster,0,0);ctx.drawImage(layer,0,0);
+  if (selectedXY) {
+    ctx.beginPath();ctx.arc(...selectedXY,8*ratio,0,2*Math.PI);
+    ctx.lineWidth=4*ratio;ctx.strokeStyle="#040914ad";ctx.stroke();
+    ctx.lineWidth=1.7*ratio;ctx.strokeStyle="#ffffff";ctx.stroke();
+  }
+  ctx.font="600 "+(12*ratio)+"px monospace";ctx.textAlign="center";
+  const a=[ratio*57,H-50*ratio], len=ratio*30;
+  ctx.lineWidth=ratio*1.75;
+  for (let k=0;k<3;k++) {
+    const c=["#ff9488","#76e4be","#7ebdff"][k];
+    if (Math.hypot(u[k],v[k])<.08) continue;
+    line(a,[a[0]+u[k]*len,a[1]+v[k]*len],c);
+    ctx.fillStyle=c;ctx.fillText("XYZ"[k],a[0]+u[k]*len*1.36,a[1]+v[k]*len*1.36+4*ratio);
+  }
+  set("viewInfo",zoom.toFixed(1)+"×　网格 "+Number(step.toPrecision(3))+" mm");
+}
+function selectAt(x,y) {
+  if (!pick) return;
+  x=Math.round(x*ratio);y=Math.round(y*ratio);
+  let min=(14*ratio)**2, hit=-1;
+  const r=Math.ceil(14*ratio);
+  for(let b=Math.max(0,y-r);b<=Math.min(canvas.height-1,y+r);b++)
+    for(let a=Math.max(0,x-r);a<=Math.min(canvas.width-1,x+r);a++) {
+      const n=pick[b*canvas.width+a], dist=(x-a)**2+(y-b)**2;
+      if (n>=0 && dist<min) {min=dist;hit=n;}
+    }
+  if (hit>=0) inspect(hit);
+}
+function scaleBy(f,x=canvas.clientWidth/2,y=canvas.clientHeight*.48) {
+  const newZoom=Math.min(80,Math.max(.12,zoom*f));
+  const t=newZoom/zoom;
+  dx=dx*t+(x-canvas.clientWidth/2)*(1-t);
+  dy=dy*t+(y-canvas.clientHeight*.48)*(1-t);
+  zoom=newZoom;redraw();
+}
+$("plus").onclick=()=>scaleBy(1.35);
+$("minus").onclick=()=>scaleBy(1/1.35);
+canvas.onwheel=e=>{
+  e.preventDefault();scaleBy(Math.exp(-e.deltaY*.0016),e.offsetX,e.offsetY);
+};
+canvas.oncontextmenu=e=>e.preventDefault();
+const fingers=new Map();
+let moved=false, origin;
+const position=e=>{
+  const box=canvas.getBoundingClientRect();
+  return [e.clientX-box.left,e.clientY-box.top];
+};
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId,position(e));
+  moved=fingers.size>1;
+  origin=position(e);
+};
+function pinch() {
+  const [[x,y],[xx,yy]]=[...fingers.values()];
+  return [(x+xx)/2,(y+yy)/2,Math.max(1,Math.hypot(x-xx,y-yy))];
+}
+canvas.onpointermove=e=>{
+  if (!fingers.has(e.pointerId)) return;
+  const [x,y]=position(e), [xx,yy]=fingers.get(e.pointerId);
+  if (Math.hypot(origin[0]-x,origin[1]-y)>3) moved=true;
+  if (fingers.size>1) {
+    const old=pinch();fingers.set(e.pointerId,[x,y]);
+    const cur=pinch();scaleBy(cur[2]/old[2],old[0],old[1]);
+    dx+=cur[0]-old[0];dy+=cur[1]-old[1];
+  } else {
+    if (!moved) return;
+    fingers.set(e.pointerId,[x,y]);
+    if (e.shiftKey || e.buttons!==1) {dx+=x-xx;dy+=y-yy;}
+    else {
+      angle+=(x-xx)*.008;
+      elevation=Math.min(Math.PI/2,Math.max(-Math.PI/2,elevation+(y-yy)*.008));
+    }
+  }
+  redraw();
+};
+canvas.onpointerup=e=>{
+  if (!moved && fingers.has(e.pointerId)) selectAt(...position(e));
+  fingers.delete(e.pointerId);
+};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
+
+
+function inspect(n) {
+  if (!visible.length) return;
+  choice=Math.min(visible.length-1,Math.max(0,n));
+  const idx=visible[choice], i=data.offsets[idx], op=data.parts[data.section[idx]];
+  $("prev").disabled=choice===0;$("next").disabled=choice===visible.length-1;
+  const seconds=((data.u32(i+120)-data.start)>>>0)/1000;
+  set("ordinal",fmt(choice+1)+" / "+fmt(visible.length));
+  set("opName","T"+op.tool+" · "+op.name+"  /  行 "+data.u32(i+124)+"  /  +"+seconds.toFixed(2)+" s");
+  clear($("coords"));clear($("values"));
+  function item(id,text) {
+    const span=document.createElement("span");span.textContent=text;$(id).append(span);
+  }
+  for(let k=0;k<3;k++)item("coords","XYZ"[k]+" "+data.xyz(i,k).toFixed(3));
+  for(let m=0;m<4;m++) {
+    const v=data.metric(i,m), name=["S","F","RMS","主峰"][m];
+    item("values",name+" "+(Number.isFinite(v)?v+" "+units[m]:"—"));
+  }
+  item("values",data.u32(i+128)+" rpm");
+  spectrum();redraw();
+}
+$("prev").onclick=()=>inspect(choice-1);
+$("next").onclick=()=>inspect(choice+1);
+function spectrum() {
+  const el=$("spectrum");
+  if (!data || choice<0 || !el.clientWidth) return;
+  const i=data.offsets[visible[choice]];
+  const w=el.clientWidth,h=el.clientHeight, r=Math.min(devicePixelRatio||1,2);
+  el.width=w*r;el.height=h*r;
+  const c=el.getContext("2d");c.scale(r,r);
+  c.font="11px monospace";
+  if (data.i16(i+20)===-32768) {
+    set("fft","无匹配音频");
+    c.fillStyle="#92a7bc";c.fillText("当前采样点没有同步频谱",8,h/2);return;
+  }
+  const hz=data.u16(i+22), width=w-44, height=h-30, x=30, y=h-20;
+  set("fft","96 带 · "+(hz?hz+" Hz":"无主峰"));
+  c.fillStyle="#92a7bc";
+  for (const a of [0,32,64,96]) {
+    const pos=y-(96-a)*height/96;
+    c.fillText(String(-a),0,pos+4);c.fillRect(x,pos,width,0.3);
+  }
+  for(let k=0;k<=8;k+=2)c.fillText(k+"k",x+k*width/8-6,h-3);
+  const ramp=c.createLinearGradient(0,y,0,y-height);
+  ramp.addColorStop(0,"#305aaf");ramp.addColorStop(.5,"#35dfcb");ramp.addColorStop(1,"#ffd37e");
+  c.fillStyle=ramp;
+  for(let k=0;k<96;k++) {
+    const b=data.a[i+24+k];
+    c.fillRect(x+k*width/96,y,Math.max(1,width/96-.8),-b*height/96);
+  }
+  if (hz) {c.fillStyle="#fff";c.fillRect(x+width*hz/8000,y,1,-height);}
+}
+new ResizeObserver(()=>{redraw();spectrum();}).observe($("stage"));
+
+
+const input=$("input");
+input.onchange=async()=>{
+  const file=input.files[0];
+  if(!file)return;
+  input.disabled=true;
+  $("record").hidden=true;
+  $("blank").hidden=false;
+  visible=new Uint32Array();choice=-1;data=raw=null;
+  tell("");set("blank","正在校验记录…");
+  try {
+    const buf=await file.arrayBuffer();
+    if(buf.byteLength<stride) throw Error("文件过短，无法读取 WMJ1 记录。");
+    const id=new DataView(buf).getUint32(4,true);
+    data=parse(buf,id);
+    if(!data.count) throw Error("没有可预览的刀尖点。");
+    current={id};
+    set("file",file.name+" / "+size(file.size));
+    set("title",new TextDecoder().decode(new Uint8Array(buf,16,64)).split("\0")[0]||file.name);
+    set("integrity",fmt(data.frames)+" 帧 · "+fmt(data.checked)+" 条记录通过 CRC 校验 · 坐标单位 mm");
+    const messages=[];
+    if(!data.end||data.partial) messages.push("记录不完整，已显示连续通过校验的部分。");
+    if(new Set(data.parts.map(p=>p.ref)).size>1) messages.push("含多个坐标系，建议分工序查看。");
+    tell(messages.join(" "));
+    $("record").hidden=$("viewer").hidden=false;$("blank").hidden=true;
+    chooseTool(-1);
+  }catch(e){tell(e.message);set("blank","请重新选择 WMJ 文件。");}
+  finally{input.disabled=false;input.value="";}
+};
+</script></body></html>
