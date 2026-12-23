@@ -4,7 +4,7 @@
 
 当前支持 **WM-100**，运行于 **ESP-Mosaico**，通过局域网只读连接机床。
 
-[**刀路回放**](docs/demo.html?raw=true) · [**设备外观**](docs/device.html?raw=true) · [使用指南](docs/guide.md) · [固件发布](https://github.com/mumchristmas/wm-100-mosaico/releases)
+[**刀路回放**](docs/demo.html?raw=true) · [**设备外观**](docs/device.html?raw=true) · [使用指南](docs/guide.md) · [固件发布](https://github.com/mumchristmas/CutPulse/releases)
 
 刀路回放和设备外观均为单文件演示。下载 HTML 后双击打开，离线可用。
 
