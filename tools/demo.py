@@ -1,22 +1,29 @@
 """Rebuild the public demonstration using analytic signals only. No input files."""
-from pathlib import Path
+
 import math
 import struct
+from pathlib import Path
 
 out = Path(__file__).resolve().parents[1] / "components" / "app_dashboard"
 sin, cos, tau = math.sin, math.cos, 2 * math.pi
 
 
 def loads(t):
-    return [round(10 * x) for x in (
-        14 + 9 * sin(t * .61) + 12 * sin(t * 1.32)**6 + 3 * cos(4 * t),
-        4 + 8 * abs(cos(t)), 17 + 8 * abs(sin(t)),
-        3 + 10 * sin(2 * t)**8, 7 + 2 * sin(.34 * t), 4 + 2 * cos(.5 * t)
-    )]
+    return [
+        round(10 * x)
+        for x in (
+            14 + 9 * sin(t * 0.61) + 12 * sin(t * 1.32) ** 6 + 3 * cos(4 * t),
+            4 + 8 * abs(cos(t)),
+            17 + 8 * abs(sin(t)),
+            3 + 10 * sin(2 * t) ** 8,
+            7 + 2 * sin(0.34 * t),
+            4 + 2 * cos(0.5 * t),
+        )
+    ]
 
 
 def feed(t):
-    return round(1420 + 670 * sin(.8 * t) + 420 * cos(1.9 * t) - 298 * cos(3.8 * t))
+    return round(1420 + 670 * sin(0.8 * t) + 420 * cos(1.9 * t) - 298 * cos(3.8 * t))
 
 
 def line(values):
@@ -32,27 +39,139 @@ def generate():
             times = [(5 * i + j) / 10 for j in range(5)]
             samples = [loads(t) for t in times]
             peak = [max(v) for v in zip(*samples)]
-            readings.write(line([line(peak), line(samples[-1]), 1, 12000, feed(times[-1]), 100 + 5*i]) + ",\n")
+            readings.write(
+                line([line(peak), line(samples[-1]), 1, 12000, feed(times[-1]), 100 + 5 * i])
+                + ",\n"
+            )
             curve.write(line(feed(t) for t in times) + ",\n")
 
-    # A smooth concentric, fluted bowl. Dot array followed by parallel 96-band spectra.
-    bands = bytearray()
-    n = 40 * 240
-    with (out / "demo.bin").open("wb") as f:
-        f.write(struct.pack("<I", n))
-        for i in range(n):
-            r, a, t = (i + 1) / n, tau * i / 240, i / 90
-            w = 1 + .07 * cos(6*a)
-            xyz = 35000*r*w*cos(a), 26000*r*w*sin(a), 12500*r**2 + 1050*r*sin(6*a)
-            amp = 9 + 24*r + 8*cos(4*a + 11*r)
-            peak = 8 + round(37*r + 6*sin(3*a))
-            rms = -550 + 5*amp
-            f.write(struct.pack("<3iHhhH", *map(round, xyz), feed(t), round(amp*10),
-                                round(rms), round((peak+.5)*8000/96)))
-            for k in range(96):
-                height = max(0, 165 + amp - abs(k-peak)*50, 100-abs(k-2*peak)*28)
-                bands.append(round(height + 8 + 5*cos(k*13+a)))
-        f.write(bands)
+    write_map()
+
+
+def contour(x, y, dx, dy, radius, pitch=0.85):
+    """Sample a CCW rounded rectangle. Zero straight spans give a circle."""
+    for i, (u, v, length) in enumerate(
+        ((dx, dy, 2 * dx), (-dx, dy, 2 * dy), (-dx, -dy, 2 * dx), (dx, -dy, 2 * dy))
+    ):
+        a = tau * i / 4
+        n = math.ceil(tau * radius / (4 * pitch))
+        for j in range(n):
+            t = a + tau * j / (4 * n)
+            yield x + u + radius * cos(t), y + v + radius * sin(t), True
+        n = math.ceil(length / pitch)
+        for j in range(n):
+            yield (
+                x + u - radius * sin(a) - length * j / n * cos(a),
+                y + v + radius * cos(a) - length * j / n * sin(a),
+                False,
+            )
+
+
+def face():
+    # Face a 100 x 64 blank, skipping open features and the raised bearing seat.
+    for y in range(-31, 32):
+        for i in range(-49, 50):
+            x = i if y % 2 else -i
+            u, v = abs(x), abs(y)
+            if (
+                math.hypot(max(u - 42, 0), max(v - 24, 0)) > 8
+                or math.hypot(x, y) < 23
+                or math.hypot(u - 40, v - 22) < 7
+                or math.hypot(u - 33, max(v - 10, 0)) < 5
+            ):
+                continue
+            load = 15 + 2 * sin(x / 13 + y / 16) + cos(y / 3)
+            yield x, y, 0, 795 + 160 * cos(x / 18), load
+
+
+def profile():
+    # Profile, with a lower feed at each corner and a light finishing pass.
+    for z in range(0, -9, -1):
+        for x, y, turn in contour(0, 0, 42, 24, 8):
+            load = 21 + z * 1.7 + 2 * cos(x / 9) + (3 if turn else 0)
+            yield x, y, z, 515 if turn else 655, load
+
+
+def slots():
+    # Mill two through slots with semicircular ends.
+    for x0 in (-33, 33):
+        for z in range(0, -9, -1):
+            for x, y, turn in contour(x0, 0, 0, 10, 5):
+                load = 24 + (4 if turn else 0) + z * 1.6 + 1.5 * sin(y / 4)
+                yield x, y, z, 430 if turn else 600, load
+
+
+def counterbores():
+    # Four counterbores with a flat annular floor and a smaller through hole.
+    for x0, y0 in ((-40, -22), (40, -22), (40, 22), (-40, 22)):
+        for r, z in (
+            (7, 0),
+            (7, -1),
+            (7, -2),
+            (7, -3),
+            (6, -3),
+            (5, -3),
+            (5, -4),
+            (5, -5),
+            (5, -6),
+            (5, -7),
+            (5, -8),
+        ):
+            for x, y, _ in contour(x0, y0, 0, 0, r):
+                load = 23 + 1.85 * z + (5 if r == 7 else 0) + (y - y0) * 0.55
+                yield x, y, z, 320 + r * 23, load
+
+
+def seat():
+    # Outside wall, top land, stepped bearing recess and through bore.
+    profile = [(23, z, 14 + 2 * z) for z in range(5)]
+    profile += [(r, 4, 24) for r in (22, 21, 20)]
+    profile += [(19, z, 31 - (4 - z) * 2.8) for z in range(4, -3, -1)]
+    profile += [(r, -2, 15) for r in (18, 17, 16, 15)]
+    profile += [(14, z, 17 + (z + 2) * 1.5) for z in range(-2, -9, -1)]
+    for r, z, base in profile:
+        for x, y, _ in contour(0, 0, 0, 0, r):
+            angle = math.atan2(y, x)
+            load = base + 3 * cos(2 * angle) + 1.5 * sin(3 * angle)
+            if r == 19:
+                load += 9 * math.exp(-(((angle - 2.55) / 0.42) ** 2))
+            yield x, y, z, 400 + 16 * (r - 14) + 65 * sin(angle), load
+
+
+def bearing_operations():
+    """Stylized cutting passes in mm. Omit linking moves and tool compensation."""
+    yield "平面铣削", face()
+    yield "外轮廓", profile()
+    yield "两侧通槽", slots()
+    yield "四角沉孔", counterbores()
+    yield "轴承座阶梯孔", seat()
+
+
+def bearing_plate():
+    for _, points in bearing_operations():
+        yield from points
+
+
+def write_map():
+    dots, bands = bytearray(), bytearray()
+    for x, y, z, speed, load in bearing_plate():
+        # Harmonics of a 600 Hz tooth pass, with the dominant band varying
+        # by engagement. Match the live 96-band scale of -96 to 0 dBFS.
+        hz = 600 * max(1, round(load / 5))
+        peak = hz * 96 // 8000
+        rms = -48 + load * 0.7 + 1.6 * sin(y / 5)
+        xyz = [round(1000 * v) for v in (x, y, z)]
+        dots.extend(
+            struct.pack("<3iHhhH", *xyz, round(speed), round(load * 10), round(rms * 10), hz)
+        )
+        for k in range(96):
+            floor = 13 + 3 * cos(13 * k + x) + 4 * sin(y + 1.73 * k)
+            harmonic = 36 - 12 * abs(k - (k // 7) * 7) - k * 0.24
+            height = max(floor, harmonic, 93 + rms - 13 * abs(k - peak))
+            bands.append(round(height))
+    count = len(bands) // 96
+    assert 0 < count <= 16384 and len(dots) == 20 * count, count
+    (out / "demo.bin").write_bytes(struct.pack("<I", count) + dots + bands)
 
 
 if __name__ == "__main__":

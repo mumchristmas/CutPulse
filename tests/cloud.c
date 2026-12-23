@@ -16,7 +16,7 @@ int main(void) {
   cloud_t *c = cloud_create();
   assert(c && !pinch(c, ESP_GSP_PINCH_BEGIN, 200, 200, 100));
   cloud_enable(c, true);
-  assert(cloud_update(c, 100, true, &v) && v.example && v.count == 9600);
+  assert(cloud_update(c, 100, true, &v) && v.example && v.count == 13954);
   int peak = 0;
   for (unsigned i = 0; i < v.count; i++)
     if (c->dots[i].s10 > peak)
@@ -51,7 +51,16 @@ int main(void) {
          cloud_pointer(c, 449, 154, false));
   assert(cloud_update(c, 700, true, &v) && v.zoom10 == 20);
   /* Check tap picking in zoomed coordinates against a known visible point. */
-  wm_dot_t *p = &c->dots[5700];
+  wm_dot_t *p = NULL;
+  for (unsigned i = 0; i < v.count; i++) {
+    wm_dot_t *dot = &c->dots[i];
+    /* Upper edge of the 28 mm bore, well inside the 2x viewport. */
+    if (dot->xyz[0] == 14000 && !dot->xyz[1] && dot->xyz[2] == -2000) {
+      p = dot;
+      break;
+    }
+  }
+  assert(p);
   camera_t cam = camera(c, v.count);
   vec_t q = project(&cam, p->xyz[0] - cam.origin.x, p->xyz[1] - cam.origin.y,
                     p->xyz[2] - cam.origin.z);

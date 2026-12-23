@@ -14,7 +14,7 @@ Run the host from the Vibe workspace with `python mosaico.py project sim --proje
 
 The shared renderer projects WCS samples with an orthographic camera and a depth buffer. It draws only observed points. The GSP LCD adapter supplies the two-contact centroid and BEGIN-relative scale. The single-pointer bridge covers rotation, picking, and the vertical zoom rail. The same gesture recognizer handles pointer/v1 plot samples and the on-device touch observer independently. The native buttons keep standard GSP routing.
 
-The synthetic file demo.bin contains a little-endian uint32 count, consecutive 20-byte wm_dot_t records and a parallel 96-byte spectrum per point. The simulator and board use the same generated data. Historical replay fixtures stay outside this bundle.
+The synthetic file demo.bin contains a little-endian uint32 count, consecutive 20-byte wm_dot_t records and a parallel 96-byte spectrum per point. The simulator and board use the same 13,954 synthetic tool positions on a bearing plate. The example omits transit moves. It illustrates spatial metrics only. Its tool positions, loads and spectra are not cutting instructions. Run `python3 tools/demo.py` before `python3 tools/showcase.py` to rebuild the board asset and the five-operation offline example from the same data. Historical replay fixtures stay outside this bundle.
 
 Run sh tests/run-map.sh from the project root for sanitizer checks. Optional map_replay.py tests take a local recording directory and an independent reference binary as arguments.
 
