@@ -35,6 +35,12 @@ python3 tools/release.py --tag "v$(cat version.txt)"
 
 在项目配置完成后用 `python3 tests/screen/run.py management` 验证记录管理。用 `WM_SIM_FIND_MULTI=1 python3 tests/screen/run.py findmultiple` 验证多机选择。部分历史回放测试依赖本地私有样本，样本、日志、设备截图及配对文件均不进仓库。内置演示可由 `python3 tools/demo.py` 重新生成。
 
+## 声音页回归
+
+用 `python3 tests/screen/run.py basic` 检查暂停、继续和切页。用 `WM_SIM_BATCH=1 WM_SIM_JOBS="$(mktemp -d)" python3 tests/screen/run.py manual` 模拟一批加工，验证声音页点击不会中断录制。
+
+实板未录制时打开「声音」，运行 `python3 tests/screen/device.py <设备ID> rolling`。该检查只读，要求同一次预览在 9 秒内新增超过 80 帧，且未触发录音或写入频谱存档。点「暂停频谱」后运行同一命令，将最后的参数替换为 `frozen`，帧数应保持不变。麦克风的定时诊断见[采集接口](../components/app_capture/README.md)。
+
 ## 发布检查
 
 1. 生成目录 `dist/v<版本>/`，其中含系统更新包、离线 HTML 和 SHA256SUMS。校验工具核对标签、应用描述符、ELF、分区、组件哈希、包内文件以及绝对路径。错误版本会被拒绝。
