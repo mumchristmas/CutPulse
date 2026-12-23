@@ -62,8 +62,8 @@ def main():
         require(app[176:208].hex() == digest((build / "wm100.elf").read_bytes()), "ELF mismatch")
     dst = ROOT / "dist" / tag
     dst.mkdir(exist_ok=True, parents=True)
-    fw = dst / f"wm-100-mosaico-{tag}.irisfw"
-    viewer = dst / f"wmj-viewer-{tag}.html"
+    fw = dst / f"cutpulse-mosaico-{tag}.irisfw"
+    viewer = dst / f"cutpulse-wmj-viewer-{tag}.html"
     shutil.copyfile(src, fw)
     shutil.copyfile(ROOT / "WMJ-离线查看器.html", viewer)
     hashes = "".join(f"{digest(f.read_bytes())}  {f.name}\n" for f in (fw, viewer))

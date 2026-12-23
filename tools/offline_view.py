@@ -56,9 +56,9 @@ input.onchange=async()=>{
         'script-src \x27unsafe-inline\x27; style-src \x27unsafe-inline\x27; img-src data:; '
         'connect-src \x27none\x27; form-action \x27none\x27">'
         '<style>' + css +
-        '#app{display:block;max-width:1400px}#input{width:min(95%,400px);margin:0 16px 12px}'
+        '#app{display:block;max-width:1400px}#input{width:min(calc(100% - 32px),400px);margin:0 16px 12px}'
         '#intro{padding:20px 16px 12px}</style></head><body>'
-        '<header><div class="brand"><i class="signal"></i>Mosaico</div>'
+        '<header><div class="brand"><i class="signal"></i>CutPulse</div>'
         '<span id="state">WMJ 离线查看器</span></header>'
         '<div id="app"><p id="intro">选择已下载的 WMJ 原始文件。数据只在本机浏览器处理。</p>'
         '<input id="input" type="file" accept=".wmj" aria-label="打开记录">'

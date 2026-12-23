@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1017">
-<title>加工记录 · Mosaico</title>
+<title>加工记录 · CutPulse 切削脉搏</title>
 <link rel="icon" href="data:,">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'"><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0a1017;--panel:#101923;--line:#24313e;--lit:#52e4bf;--soft:#92a7bc;--ink:#eaf2fb;--hot:#ff9387;--num:ui-monospace,"SFMono-Regular",Consolas,monospace}
@@ -160,7 +160,7 @@ dialog::backdrop{background:#02080ecc}
   .actions{gap:2px}
   .actions button{padding:8px}
 }
-#app{display:block;max-width:1400px}#input{width:min(95%,400px);margin:0 16px 12px}#intro{padding:20px 16px 12px}</style></head><body><header><div class="brand"><i class="signal"></i>Mosaico</div><span id="state">WMJ 离线查看器</span></header><div id="app"><p id="intro">选择已下载的 WMJ 原始文件。数据只在本机浏览器处理。</p><input id="input" type="file" accept=".wmj" aria-label="打开记录"><main>
+#app{display:block;max-width:1400px}#input{width:min(calc(100% - 32px),400px);margin:0 16px 12px}#intro{padding:20px 16px 12px}</style></head><body><header><div class="brand"><i class="signal"></i>CutPulse</div><span id="state">WMJ 离线查看器</span></header><div id="app"><p id="intro">选择已下载的 WMJ 原始文件。数据只在本机浏览器处理。</p><input id="input" type="file" accept=".wmj" aria-label="打开记录"><main>
     <div id="notice" role="status" hidden></div>
     <div id="blank" class="empty">等待选择加工记录</div>
     <article id="record" hidden>

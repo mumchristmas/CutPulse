@@ -1,4 +1,4 @@
-# WM-100 dashboard
+# CutPulse dashboard
 
 A portable ESP-GSP controller shared by the ESP32-S31 and the native GSP simulator. The device adapter passes a snapshot reader and asynchronous preview/test controls and a session-checked spectrum reader. No machine commands are exposed. Views redraw from cached state at 100 ms intervals, skipping unchanged idle ticks. The heatmap uses a separate 500 ms timebase. GSP draws three RGB565 chart surfaces through callbacks. The sound and spatial views share one active canvas slot. Numeric labels and navigation use the native scene. Heat columns are atomic. The audio plot publishes its end index after copying each 96-band column. The UI copies samples, never retains a network buffer and never reads PCM.
 

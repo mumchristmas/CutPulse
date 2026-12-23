@@ -44,7 +44,7 @@
       "y": 6,
       "w": 109,
       "h": 30,
-      "text": "WM-100",
+      "text": "CutPulse",
       "font_size": 20,
       "fg_color": "#f2f7fc",
       "text_align": "left",
@@ -1260,11 +1260,11 @@
       "y": 49,
       "w": 69,
       "h": 48,
-      "text": "机床",
-      "font_size": 18,
+      "text": "WM-100",
+      "font_size": 16,
       "fg_color": "#99aec2",
       "text_align": "left",
-      "font": "fonts/MonitorSC.ttf"
+      "font": "fonts/DejaVuSans.ttf"
     },
     {
       "type": "label",

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1017">
-<title>加工记录 · Mosaico</title>
+<title>加工记录 · CutPulse 切削脉搏</title>
 <link rel="icon" href="data:,">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'"><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0a1017;--panel:#101923;--line:#24313e;--lit:#52e4bf;--soft:#92a7bc;--ink:#eaf2fb;--hot:#ff9387;--num:ui-monospace,"SFMono-Regular",Consolas,monospace}
@@ -160,10 +160,10 @@ dialog::backdrop{background:#02080ecc}
   .actions{gap:2px}
   .actions button{padding:8px}
 }
-#app{display:block;max-width:1400px}#input{width:min(95%,400px);margin:0 16px 12px}#intro{padding:20px 16px 12px}
+#app{display:block;max-width:1400px}#input{width:min(calc(100% - 32px),400px);margin:0 16px 12px}#intro{padding:20px 16px 12px}
 header{flex-wrap:wrap;height:auto;min-height:60px;padding-block:10px}
 @media(max-width:610px){#state{display:none}.brand{margin-right:auto}header button{padding:6px 8px}}
-</style></head><body><header><div class="brand"><i class="signal"></i>Mosaico</div><span id="state">WMJ 离线查看器 · 文件仅在本机处理</span>
+</style></head><body><header><div class="brand"><i class="signal"></i>CutPulse</div><span id="state">WMJ 离线查看器 · 文件仅在本机处理</span>
 <button id="restore" hidden>返回示例</button>
 <button id="open" disabled>打开 WMJ</button></header><div id="app"><input hidden id="input" type="file" accept=".wmj" aria-label="打开记录"><main>
     <div id="notice" role="status" hidden></div>
