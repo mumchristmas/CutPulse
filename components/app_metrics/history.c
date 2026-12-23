@@ -37,6 +37,9 @@ enum {
   PLOT = 1,
   GAP = 2,
   FINISH = 4,
+  MACHINE = 8,
+  /* HEAD capability bit. New empty jobs must not use legacy inference. */
+  CLASSIFIED = 1,
   /* Cover a 30-second shared-volume trim even at 20 Hz. */
   QUEUE = 1024,
   PAGE = 4096,
@@ -64,6 +67,7 @@ typedef struct {
     struct {
       uint32_t id, start, example;
       char name[64];
+      uint8_t features;
     } head;
     section_t sec;
     struct {
@@ -84,6 +88,7 @@ _Static_assert(offsetof(record_t, sample.reserved) == 176 &&
                    offsetof(record_t, sample.c) == 178,
                "WMJ1 C load offset");
 _Static_assert(sizeof(record_t) == 192, "WMJ1 record layout");
+_Static_assert(offsetof(record_t, head.features) == 80, "WMJ1 header features");
 
 typedef struct {
   wm_observation_t v;
@@ -96,7 +101,7 @@ typedef struct {
   section_t *sec;
   unsigned count, cap, id;
   record_t header;
-  bool partial;
+  bool partial, inferred;
 } index_t;
 typedef struct {
   FILE *fp;
@@ -343,7 +348,7 @@ static bool begin(const pending_t *t) {
   uint32_t started = a.rec.start_ms;
   EXIT();
   record_t r = {.tag = HEAD,
-                .head = {.id = id, .start = started, .example = 0}};
+                .head = {.id = id, .start = started, .features = CLASSIFIED}};
   memcpy(r.head.name, t->v.program, sizeof r.head.name);
   if (!r.head.name[0])
     snprintf(r.head.name, sizeof r.head.name, "WM-%08u", id);
@@ -395,7 +400,9 @@ static bool append(const pending_t *t) {
   index_t *idx = &w->index;
   /* An explicit finish separates repeated operations within ONE file.
    * Repeated idle/finished packets do not manufacture empty runs. */
-  bool plot = v->plot && v->feed > 0 && v->feed <= UINT16_MAX && v->tool > 0;
+  unsigned tool = v->tool > 0 ? (unsigned)v->tool : 0;
+  bool plot = v->plot && v->feed >= 0 && v->feed <= UINT16_MAX &&
+              tool <= UINT16_MAX && (v->machine || (tool && v->feed));
   if (plot) {
     section_t *prev = idx->count ? idx->sec + idx->count - 1 : NULL;
     bool changed = prev && v->program[0] &&
@@ -404,12 +411,12 @@ static bool append(const pending_t *t) {
       w->run++;
       w->boundary = false;
     }
-    if (!prev || prev->run != w->run || prev->tool != (uint32_t)v->tool ||
+    if (!prev || prev->run != w->run || prev->tool != tool ||
         prev->frame != v->frame || prev->op_line != v->op_line) {
       record_t r = {.tag = SECTION,
                     .sec = {.first = w->next + 1,
                             .frame = v->frame,
-                            .tool = v->tool,
+                            .tool = tool,
                             .op_line = v->op_line,
                             .line = v->line,
                             .run = w->run}};
@@ -433,7 +440,7 @@ static bool append(const pending_t *t) {
   r.sample.ms = v->ms;
   r.sample.line = v->line;
   r.sample.rpm = v->rpm;
-  r.sample.tool = v->tool > 0 ? v->tool : 0;
+  r.sample.tool = tool <= UINT16_MAX ? tool : 0;
   r.sample.rtt = v->rtt > 65535 ? 65535 : v->rtt;
   r.sample.temp = v->temp;
   r.sample.status = v->state;
@@ -442,12 +449,13 @@ static bool append(const pending_t *t) {
   r.sample.c = v->load[WM_C_CHANNEL];
   memcpy(r.sample.mcs, v->pos, sizeof r.sample.mcs);
   memcpy(r.sample.rotary, v->pos + 9, sizeof r.sample.rotary);
-  r.sample.flags =
-      (plot ? PLOT : 0) | (v->gap ? GAP : 0) | (v->finished ? FINISH : 0);
+  r.sample.flags = (plot ? PLOT : 0) | (v->gap ? GAP : 0) |
+                   (v->finished ? FINISH : 0) |
+                   (plot && v->machine ? MACHINE : 0);
   if (!put(&r))
     return false;
   w->ms = v->ms;
-  if (v->finished && !w->last_finish)
+  if (v->finished && !w->last_finish && !v->machine)
     w->boundary = true;
   w->last_finish = v->finished;
   w->frames++;
@@ -545,6 +553,57 @@ const char *wm_history_fault(void) {
     return NULL;
   }
 }
+/* A sectionless legacy file has neither NC blocks nor a handwheel signal.
+ * Only infer the two observed WM-100 motion patterns from verified frames. */
+typedef struct {
+  int32_t pos[6];
+  uint16_t tool;
+  bool idle;
+} previous_t;
+static bool legacy_motion(previous_t *prev, const record_t *r) {
+  bool idle = !r->sample.status && !r->sample.line;
+  bool moved = idle && prev->idle && r->sample.tool == prev->tool &&
+               !(r->sample.flags & GAP) &&
+               wm_axes_changed(prev->pos, r->sample.mcs);
+  prev->idle = idle;
+  prev->tool = r->sample.tool;
+  memcpy(prev->pos, r->sample.mcs, sizeof prev->pos);
+  return moved || (r->sample.status == 1 && r->sample.tool == 33 &&
+                   !r->sample.line && !r->sample.rpm &&
+                   r->sample.point.dot.feed > 0);
+}
+static bool infer_sections(FILE *f, index_t *idx, unsigned rows) {
+  if (!seek_row(f, 1))
+    return false;
+  previous_t prev = {0};
+  section_t *active = NULL;
+  record_t r;
+  for (unsigned i = 1; i < rows; ++i) {
+    if (!get(f, &r)) {
+      idx->partial = true;
+      break;
+    }
+    if (r.tag == END)
+      break;
+    if (r.tag != FRAME || (r.sample.flags & PLOT))
+      return false;
+    if (active && active->tool != r.sample.tool)
+      active = NULL;
+    if (!legacy_motion(&prev, &r))
+      continue;
+    if (!active) {
+      /* Reuse the record after consuming its sample to keep stack use low. */
+      r.sec = (section_t){.first = i, .tool = prev.tool, .title = "MCS (推断)"};
+      if (!add(idx, &r.sec))
+        return false;
+      active = &idx->sec[idx->count - 1];
+    }
+    active->end = i + 1;
+    active->count++;
+  }
+  idx->inferred = idx->count != 0;
+  return true;
+}
 static bool load_index(unsigned id) {
   if (!id || (a.active && id == a.w.index.id))
     return false;
@@ -567,9 +626,11 @@ static bool load_index(unsigned id) {
     goto done;
   uint32_t rows = bytes / sizeof(record_t);
   record_t r;
+  bool legacy = !(idx->header.head.features & CLASSIFIED);
   if (!(bytes % sizeof(record_t)) && seek_row(f, rows - 1) && get(f, &r) &&
       r.tag == END && rows >= 2 && r.end.sections <= rows - 2) {
     unsigned n = r.end.sections;
+    legacy = legacy && !n && !r.end.points && r.end.samples == rows - 2;
     idx->partial = r.end.partial || r.end.lost;
     if (!seek_row(f, rows - 1 - n))
       goto done;
@@ -586,6 +647,7 @@ static bool load_index(unsigned id) {
       goto done;
     while (get(f, &r)) {
       if (r.tag == SECTION) {
+        legacy = false;
         if (!add(idx, &r.sec))
           goto done;
       } else if (r.tag == FRAME) {
@@ -600,6 +662,8 @@ static bool load_index(unsigned id) {
     if (idx->count && !idx->sec[idx->count - 1].count)
       idx->count--;
   }
+  if (legacy && !idx->count && !infer_sections(f, idx, rows))
+    goto done;
   for (unsigned i = 0; i < idx->count; i++)
     idx->sec[i].title[63] = 0;
   idx->id = id;
@@ -644,6 +708,7 @@ static bool load_page(unsigned part) {
   unsigned begin = part ? (part - 1) * PAGE : 0,
            stop = part && s->count - begin > PAGE ? begin + PAGE : s->count;
   unsigned n = 0, seen = 0, from = s->first;
+  bool machine = false;
   unsigned slots = sizeof(a.page_start) / sizeof(a.page_start[0]);
   if (!part)
     memset(a.page_start, 0, sizeof a.page_start);
@@ -651,24 +716,41 @@ static bool load_page(unsigned part) {
     seen = begin;
     from = a.page_start[part - 1];
   }
+  previous_t prev = {0};
+  /* A detail page can start right on a changed F0 position. Its predecessor
+   * supplies the baseline but must never be displayed twice. */
+  if (idx->inferred && from > 1) {
+    record_t before;
+    if (seek_row(f, from - 1) && get(f, &before) && before.tag == FRAME)
+      legacy_motion(&prev, &before);
+  }
   if (seek_row(f, from)) {
     for (unsigned i = from; i < s->end && seen < stop; i++) {
       record_t r;
       if (!get(f, &r) || r.tag != FRAME)
         break;
-      if (!(r.sample.flags & PLOT))
+      if (idx->inferred ? !legacy_motion(&prev, &r) : !(r.sample.flags & PLOT))
         continue;
       unsigned raw = seen++;
       if (!part && raw % PAGE == 0 && raw / PAGE < slots)
         a.page_start[raw / PAGE] = i;
       if (raw < begin)
         continue;
+      bool mcs = idx->inferred || (r.sample.flags & MACHINE);
+      if (n && mcs != machine) {
+        fclose(f);
+        return false;
+      }
+      machine = mcs;
       unsigned dst = part || s->count <= PAGE ? raw - begin
                                               : (uint64_t)raw * PAGE / s->count;
       if (dst >= PAGE)
         break;
-      if (dst == n || r.sample.point.dot.s10 > a.view[dst].dot.s10)
+      if (dst == n || r.sample.point.dot.s10 > a.view[dst].dot.s10) {
         a.view[dst] = r.sample.point;
+        if (machine)
+          memcpy(a.view[dst].dot.xyz, r.sample.mcs, sizeof a.view[dst].dot.xyz);
+      }
       if (dst == n)
         n++;
     }
@@ -677,6 +759,7 @@ static bool load_page(unsigned part) {
   if (!n || seen != stop)
     return false;
   a.ui.shown = n;
+  a.ui.machine = machine;
   a.ui.total = s->count;
   a.ui.part = part;
   a.ui.stage = H_PLOT;

@@ -5,6 +5,12 @@
 /* S, X, Y, Z, A, C. The vendor API also has an unused B slot. */
 #define WM_AXES 6
 #define WM_C_CHANNEL (WM_AXES - 1)
+/* WM-100 position vectors have a reserved slot between A and C. */
+static inline bool wm_axes_changed(const int32_t *a, const int32_t *b) {
+  return a[0] != b[0] || a[1] != b[1] || a[2] != b[2] || a[3] != b[3] ||
+         a[5] != b[5];
+}
+
 #define WM_BLOCKS 80
 #define WM_STEP_MS 500
 #define WM_FEED_SLOTS 5

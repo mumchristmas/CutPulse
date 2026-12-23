@@ -44,6 +44,7 @@ struct cloud {
   const uint8_t *asset;
   unsigned demo_count;
   unsigned saved, loaded, saved_n, saved_tool;
+  bool saved_machine;
   wm_span_t span;
   uint32_t browse, picked, last_refresh;
   bool dirty, example, hot;
@@ -457,13 +458,13 @@ static void number(char *dst, size_t len, int32_t um) {
   snprintf(dst, len, "%s%d.%02d", mm100 < 0 ? "-" : "", abs(mm100) / 100,
            abs(mm100) % 100);
 }
-static void details(const wm_dot_t *p, cloud_info_t *out) {
+static void details(const wm_dot_t *p, cloud_info_t *out, bool machine) {
   char x[14], y[14], z[14];
   number(x, sizeof x, p->xyz[0]);
   number(y, sizeof y, p->xyz[1]);
   number(z, sizeof z, p->xyz[2]);
-  snprintf(out->coords, sizeof out->coords, "X %s    Y %s    Z %s   mm", x, y,
-           z);
+  snprintf(out->coords, sizeof out->coords, "%sX %s    Y %s    Z %s   mm",
+           machine ? "MCS " : "", x, y, z);
   int v = metric(p, out->metric);
   char *s = out->reading;
   size_t len = sizeof out->reading;
@@ -565,7 +566,7 @@ static void render(cloud_t *c, cloud_info_t *out, int tap) {
     c->clip_bottom = 0;
     if (c->metric == PEAK)
       spectrum(c, chosen);
-    details(p, out);
+    details(p, out, c->span.machine);
   } else
     snprintf(out->coords, sizeof out->coords, "%s",
              out->failed ? "内存不足" : "等待刀路采样");
@@ -574,12 +575,14 @@ static void render(cloud_t *c, cloud_info_t *out, int tap) {
     atomic_store_explicit(&c->front[i / 2], pair, memory_order_relaxed);
   }
 }
-void cloud_history(cloud_t *c, unsigned id, unsigned n, unsigned tool) {
+void cloud_history(cloud_t *c, unsigned id, unsigned n, unsigned tool,
+                   bool machine) {
   if (!c || c->saved == id)
     return;
   c->saved = id;
   c->saved_n = n;
   c->saved_tool = tool;
+  c->saved_machine = machine;
   cloud_reset(c);
 }
 bool cloud_update(cloud_t *c, uint32_t ms, bool offline, cloud_info_t *info) {
@@ -605,7 +608,10 @@ bool cloud_update(cloud_t *c, uint32_t ms, bool offline, cloud_info_t *info) {
     c->browse = 0;
   wm_span_t s = c->browse ? wm_map_span(c->browse) : latest;
   if (c->saved)
-    s = (wm_span_t){.tool = c->saved_tool, .first = 1, .end = c->saved_n + 1};
+    s = (wm_span_t){.tool = c->saved_tool,
+                    .first = 1,
+                    .end = c->saved_n + 1,
+                    .machine = c->saved_machine};
   bool example =
       !c->saved && offline && !s.serial && s.tool >= 0 && c->demo_count;
   if (example)

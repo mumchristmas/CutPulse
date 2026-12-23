@@ -27,6 +27,7 @@ CutPulse 当前运行在 ESP-Mosaico 上，适配 WM-100。应用的版本独立
 sh tests/check-discovery.sh
 sh tests/check-settings.sh
 sh tests/check-history.sh
+sh tests/check-motion.sh
 idf.py build
 sh tests/run-map.sh
 cmake --build build --target system-update-bundle
@@ -34,6 +35,10 @@ python3 tools/release.py --tag "v$(cat version.txt)"
 ```
 
 在项目配置完成后用 `python3 tests/screen/run.py management` 验证记录管理。用 `WM_SIM_FIND_MULTI=1 python3 tests/screen/run.py findmultiple` 验证多机选择。部分历史回放测试依赖本地私有样本，样本、日志、设备截图及配对文件均不进仓库。内置演示可由 `python3 tools/demo.py` 重新生成。
+
+## 停转进给与手动移动回归
+
+运行 `sh tests/check-motion.sh` 验证停转 NC 进给、手动 F0 / T0、坐标系、断线与历史回读。安装 Playwright 后运行 `node tests/coordinates.cjs` 检查浏览器回放。两条命令均可追加原始 09 号 T33 标定文件的路径，在本地验证 413 个旧档机械坐标点。实机记录仅用于本地验证。
 
 ## 声音页回归
 

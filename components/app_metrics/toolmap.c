@@ -77,17 +77,21 @@ void wm_map_fft(const wm_spectrum_t *f) {
   }
   EXIT();
 }
-void wm_map_add(uint32_t ms, uint32_t frame_id, int tool, const int32_t *xyz,
-                int feed, int16_t s10, bool timed) {
-  if (!m.p || tool <= 0 || feed <= 0 || feed > UINT16_MAX)
+static void append_point(uint32_t ms, uint32_t frame_id, int tool,
+                         const int32_t *xyz, int feed, int16_t s10, bool timed,
+                         bool machine) {
+  if (!m.p || tool < 0 || tool > UINT16_MAX || feed < 0 || feed > UINT16_MAX ||
+      (!machine && (!tool || !feed)))
     return;
   ENTER();
   wm_span_t *s = &m.spans[m.current % SEGMENTS];
-  if (m.current < m.oldest || m.frame_id != frame_id || s->tool != tool) {
+  if (m.current < m.oldest || m.frame_id != frame_id || s->tool != tool ||
+      s->machine != machine) {
     m.current++;
     m.frame_id = frame_id;
     s = &m.spans[m.current % SEGMENTS];
-    *s = (wm_span_t){.first = m.next, .serial = m.current, .tool = tool};
+    *s = (wm_span_t){
+        .first = m.next, .serial = m.current, .tool = tool, .machine = machine};
     if (m.current - m.oldest >= SEGMENTS)
       m.oldest++;
   }
@@ -106,6 +110,14 @@ void wm_map_add(uint32_t ms, uint32_t frame_id, int tool, const int32_t *xyz,
   for (unsigned j = 0; j < RECENT && j < m.audio; j++)
     match(i, &m.recent[j]);
   EXIT();
+}
+void wm_map_add(uint32_t ms, uint32_t frame_id, int tool, const int32_t *xyz,
+                int feed, int16_t s10, bool timed) {
+  append_point(ms, frame_id, tool, xyz, feed, s10, timed, false);
+}
+void wm_map_machine(uint32_t ms, uint32_t frame_id, int tool, const int32_t *xyz,
+                    int feed, int16_t s10, bool timed) {
+  append_point(ms, frame_id, tool, xyz, feed, s10, timed, true);
 }
 wm_span_t wm_map_span(uint32_t serial) {
   if (!m.p)

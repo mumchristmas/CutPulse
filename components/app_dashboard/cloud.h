@@ -23,4 +23,5 @@ bool cloud_update(cloud_t *c, uint32_t ms, bool offline, cloud_info_t *info);
 bool cloud_pointer(cloud_t *c, int x, int y, bool pressed);
 bool cloud_pinch(esp_gsp_handle_t ui, const esp_gsp_pinch_event_t *event,
                  void *ctx);
-void cloud_history(cloud_t *c, unsigned id, unsigned n, unsigned tool);
+void cloud_history(cloud_t *c, unsigned id, unsigned n, unsigned tool,
+                   bool machine);

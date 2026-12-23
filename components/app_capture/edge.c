@@ -15,13 +15,18 @@ static bool num(const cJSON *x, double scale, int32_t *out) {
 }
 /* Only inspect the controller's current block, not the look-ahead line
  * number. A short modal look-back also excludes XYZ-only G0 continuations. */
-static int motion(const char *line) {
+static int motion(const char *line, bool *axis) {
   int result = -1;
   for (const char *p = line; *p && *p != ';'; p++) {
     if (*p == '(') {
       p = strchr(p, ')');
       if (!p)
         break;
+    } else if (axis && strchr("XYZACxyzac", *p)) {
+      char *end;
+      strtod(p + 1, &end);
+      if (end != p + 1 || p[1] == '#' || p[1] == '[')
+        *axis = true;
     } else if (*p == 'G' || *p == 'g' || *p == 'M' || *p == 'm') {
       char *end;
       double value = strtod(p + 1, &end);
@@ -31,7 +36,7 @@ static int motion(const char *line) {
         if (value == 0 || value == 28 || value == 30 || value == 49 ||
             value == 53 || value == 68.2 || value == 69)
           return 0;
-        if (value == 1 || value == 2 || value == 3)
+        if (value == 1 || value == 2 || value == 3 || value == 76)
           result = 1;
       } else if (value == 6 || value == 654 || value == 30)
         return 0;
@@ -40,11 +45,16 @@ static int motion(const char *line) {
   }
   return result;
 }
-static bool program_move(cJSON *program) {
+static bool program_move(cJSON *program, bool stopped) {
   const char *line = cJSON_GetStringValue(GET(program, "curProgram"));
   if (!line || !*line)
     return false;
-  int mode = motion(line);
+  bool axis = false;
+  int mode = motion(line, stopped ? &axis : NULL);
+  /* At zero RPM a moving axis can also accompany an old program comment,
+   * a spindle stop or another non-motion block. */
+  if (stopped && !axis)
+    return false;
   if (mode >= 0)
     return mode;
   cJSON *lines = GET(GET(program, "currentLines"), "lines"), *item;
@@ -54,7 +64,7 @@ static bool program_move(cJSON *program) {
       continue;
     if (!strcmp(v, line))
       return mode != 0;
-    int prev = motion(v);
+    int prev = motion(v, NULL);
     if (prev >= 0)
       mode = prev;
   }
@@ -66,8 +76,23 @@ static uint32_t mix(uint32_t h, const char *s) {
   return h;
 }
 static bool mapping(snapshot_t *s, cJSON *d, cJSON *p, int status) {
-  if (status != 1 || s->tool <= 0 || s->rpm <= 0 || s->feed <= 0 ||
-      s->line <= 0 || !program_move(p))
+  if (status != 1 || s->tool <= 0 || s->tool > UINT16_MAX || s->rpm < 0 ||
+      s->feed <= 0 || s->feed > UINT16_MAX || s->line < 0)
+    return false;
+  if (!s->line) {
+    /* The built-in probe cycle can keep a previous program's name and
+     * isFinish bit. Other automatic line-zero moves include tool changes. */
+    int32_t type;
+    const char *line = cJSON_GetStringValue(GET(p, "curProgram"));
+    if (s->rpm || (line && motion(line, NULL) == 0) ||
+        (s->tool != 33 &&
+         (!num(GET(GET(d, "toolInfo"), "toolType"), 1, &type) || type != 99)))
+      return false;
+    s->machine = true;
+    s->map_frame = 1;
+    return true;
+  }
+  if (!program_move(p, !s->rpm))
     return false;
   cJSON *o = GET(d, "originOffset");
   const char *name = cJSON_GetStringValue(GET(p, "name")),
@@ -86,7 +111,8 @@ static bool mapping(snapshot_t *s, cJSON *d, cJSON *p, int status) {
   int32_t cs;
   if (!num(GET(d, "csType"), 1, &cs))
     return false;
-  s->map_frame = (h ^ (uint32_t)cs) * 16777619u;
+  /* Reserve the low half for distinct machine-coordinate paths. */
+  s->map_frame = ((h ^ (uint32_t)cs) * 16777619u) | 0x80000000u;
   return true;
 }
 /* Fusion emits standalone parenthesized operation names. Only consider
@@ -147,8 +173,10 @@ static bool parse(snapshot_t *s, cJSON *root, bool *moving, bool *fast) {
   if (!cJSON_IsString(a) || strcmp(a->valuestring, "RealTimeDataRes"))
     return false;
   int32_t tmp, rpm, status;
+  cJSON *line = GET(p, "curLine");
+  s->line = 0;
   if (!num(GET(d, "feed"), 1, &s->feed) ||
-      !num(GET(p, "curLine"), 1, &s->line) ||
+      (line && !cJSON_IsNull(line) && !num(line, 1, &s->line)) ||
       !num(GET(d, "spindleSpeed"), 1, &rpm) ||
       !num(GET(d, "status"), 1, &status) ||
       !num(GET(d, "spindleTemp"), 10, &tmp) || tmp < INT16_MIN ||
@@ -172,6 +200,7 @@ static bool parse(snapshot_t *s, cJSON *root, bool *moving, bool *fast) {
              &s->pos[i]))
       return false;
   s->map_frame = 0;
+  s->machine = false;
   s->map_point = mapping(s, d, p, status);
   const char *fields[] = {
       "mode",        "status",       "name",      "totalLine", "isFinish",
@@ -185,7 +214,9 @@ static bool parse(snapshot_t *s, cJSON *root, bool *moving, bool *fast) {
     cJSON *v = GET((i >= 2 && i <= 4) ? p : d, fields[i]);
     if (v)
       ok = cJSON_AddItemReferenceToArray(arr, v);
-    else if (i == 8 || i == 12)
+    /* Early WM-100 responses omit io, blowLevel or lastError. Keep the
+     * stable array indexes even when those observations are unavailable. */
+    else if (i == 7 || i == 8 || i == 12)
       ok = cJSON_AddItemToArray(arr, cJSON_CreateNull());
     else
       ok = false;
@@ -211,11 +242,34 @@ int edge_push(edge_t *e, const char *json, uint64_t ms, bool gap) {
   cJSON *r = cJSON_ParseWithOpts(json, NULL, true);
   bool ok = r && parse(s, r, &moving, &fast);
   cJSON_Delete(r);
-  if (!ok)
+  if (!ok) {
+    e->manual = false;
     return -1;
+  }
+  /* No handwheel switch is reported. Infer non-program motion only from
+   * adjacent MCS positions. A work offset edit alone must not move the plot. */
+  bool manual = s->status == 0 && (!s->line || s->finished) &&
+                s->feed >= 0 && s->feed <= UINT16_MAX && s->rpm >= 0 &&
+                s->tool <= UINT16_MAX;
+  bool jog = manual && e->manual && !gap && e->last_tool == s->tool &&
+             wm_axes_changed(e->last_mcs, s->pos);
+  e->manual = manual;
+  e->last_tool = s->tool;
+  memcpy(e->last_mcs, s->pos, sizeof e->last_mcs);
+  if (jog) {
+    s->machine = s->map_point = true;
+    s->map_frame = 2;
+    moving = fast = true;
+  }
+  if (s->machine) {
+    s->op_line = 0;
+    s->program[0] = 0;
+    strcpy(s->operation, jog ? "手动 (MCS)" : "测头 (MCS)");
+  }
   bool key = !e->ready || gap || ms - e->key >= 30000,
        change = strcmp(s->state, p->state) != 0;
-  if (!e->ready || gap || change || llabs((long long)s->line - p->line) >= 4)
+  if (!e->ready || gap || change || jog ||
+      llabs((long long)s->line - p->line) >= 4)
     e->until = ms + 3000;
   e->moving = moving;
   e->boost = fast || ms < e->until;
@@ -232,7 +286,7 @@ int edge_push(edge_t *e, const char *json, uint64_t ms, bool gap) {
   FIELD(1, line)
   FIELD(2, feed)
   FIELD(3, temp)
-  if (key || change || (mask & 1) || ms - e->pos >= 1000) {
+  if (key || change || s->machine || (mask & 1) || ms - e->pos >= 1000) {
     FIELD(4, pos) e->pos = ms;
   }
   if (key || change) {

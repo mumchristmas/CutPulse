@@ -929,7 +929,7 @@ static void close_history(dashboard_t *d) {
     return;
   d->history = false;
   wm_history_request(H_CLOSE);
-  cloud_history(d->cloud, 0, 0, 0);
+  cloud_history(d->cloud, 0, 0, 0, false);
   cloud_enable(d->cloud, true);
 }
 static bool history_action(dashboard_t *d, const esp_gsp_event_t *event) {
@@ -1127,7 +1127,7 @@ static void tick(esp_gsp_handle_t ui, void *ctx) {
       d->hist = h;
       cloud_enable(d->cloud, h.stage == H_PLOT);
       if (h.stage == H_PLOT)
-        cloud_history(d->cloud, h.serial, h.shown, h.tool);
+        cloud_history(d->cloud, h.serial, h.shown, h.tool, h.machine);
     }
   }
   if (d->demo)

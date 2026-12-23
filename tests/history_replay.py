@@ -30,7 +30,7 @@ int step(const char *json, unsigned ms,unsigned rtt,int gap){
     const snapshot_t *s=&e.now;
     wm_observation_t v={.ms=ms-rtt/2,.rtt=rtt,.frame=s->map_frame,.op_line=s->op_line,
        .tool=s->tool,.line=s->line,.rpm=s->rpm,.feed=s->feed,.temp=s->temp,
-       .state=s->status,.finished=s->finished,.plot=s->map_point,.gap=gap};
+       .state=s->status,.finished=s->finished,.plot=s->map_point,.machine=s->machine,.gap=gap};
     memcpy(v.program,s->program,sizeof v.program);
     memcpy(v.operation,s->operation,sizeof v.operation);
     memcpy(v.pos,s->pos,sizeof v.pos);

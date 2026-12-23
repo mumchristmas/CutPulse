@@ -186,6 +186,7 @@ static int ingest(uint32_t ms, bool gap, uint32_t rtt) {
                             .state = s->status,
                             .finished = s->finished,
                             .plot = s->map_point,
+                            .machine = s->machine,
                             .gap = gap};
     memcpy(obs.program, s->program, sizeof obs.program);
     memcpy(obs.operation, s->operation, sizeof obs.operation);
@@ -201,10 +202,16 @@ static int ingest(uint32_t ms, bool gap, uint32_t rtt) {
     if (s->finished && !L.last_finish)
       L.live_epoch++;
     L.last_finish = s->finished;
-    // Fresh WCS at the poll midpoint. Do not reuse the delta-encoded position.
-    if (save && s->map_point)
-      wm_map_add(ms - rtt / 2, s->map_frame ^ (0x9e3779b9u * L.live_epoch),
-                 s->tool, s->pos + 6, s->feed, s->load[0], rtt <= 150);
+    // Use the same coordinate source as WMJ replay, before USB suppression.
+    if (save && s->map_point) {
+      uint32_t frame = s->map_frame ^ (0x9e3779b9u * L.live_epoch);
+      if (s->machine)
+        wm_map_machine(obs.ms, frame, s->tool > 0 ? s->tool : 0, s->pos,
+                       s->feed, s->load[0], rtt <= 150);
+      else
+        wm_map_add(obs.ms, frame, s->tool, s->pos + 6, s->feed, s->load[0],
+                   rtt <= 150);
+    }
     portENTER_CRITICAL(&L.lock);
     L.ui.rpm = s->rpm;
     L.ui.feed = s->feed;

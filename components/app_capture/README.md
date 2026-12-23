@@ -19,6 +19,23 @@ Only manual recording appends WMB1 peaks, one 104-byte record per occupied secon
 The spatial map uses the current parsed WCS before position suppression. It does not change the WME2, WMT1, or WMB1 layouts. The FFT producer contributes only frames from a manual recording. A bounded matcher accepts at most 75 ms center skew, ignores round trips above 150 ms, and permits a closer frame to replace a provisional match. A separate PSRAM ring retains 16,384 points, their 96-band spectra and at most 32 contiguous program/tool/frame segments across the ring. Only compact geometry/metric values are copied to the UI, up to 32 at a time under the lock. Opening the offline example never feeds the recorder.
 
 
+## Motion sources
+
+NC samples use WCS and keep their program and operation. A running program
+with a positive feed and a valid tool can plot at zero RPM. At standstill the
+current block must also contain a motion axis outside comments. Rapid blocks,
+known return and tool-change commands remain excluded.
+
+Line-zero WM-100 probe cycles (T33 or the observed tool type 99) with positive
+feed use MCS. With controller status 0 and no active program (line zero or
+finished), a change between two consecutive MCS samples on the same tool
+produces a manual point. Compare X/Y/Z in micrometres and A/C in thousandths
+of a degree. Ignore B, work offset edits, the first poll and the first poll
+after a gap or tool change. This detects motion, not the physical handwheel
+or a probe contact. Manual movement forces a fresh position in the USB delta
+and requests the adaptive boost for three seconds. Fixed rates stay fixed.
+F0 and T0 stay zero. A rotating axis alone can give overlapping XYZ points.
+
 ## Archived jobs
 
 During a manual recording the network thread passes each received observation to the history queue before live-map filtering. The audio worker supplies timestamped FFT frames. See [app_metrics](../app_metrics/README.md) for storage and timing. Iris service 100 method 4 accepts a one-byte read-only status request 0x07. The text response gives disk state, free space and the currently selected job and page. `frames` and `lost` count writes and queue overruns since boot. `saved` is the ID most recently closed in this boot and is zero immediately after restart. Use the job browser to inspect older jobs. The rec field uses idle (0), running (1), saving (2), saved (3), empty (4) and failed (5). batch is the file ID and accepted is the current batch frame count. The pre-start preview only updates the UI and adaptive polling. Each batch starts a fresh delta keyframe and live map.

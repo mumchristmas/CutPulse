@@ -18,6 +18,7 @@ typedef struct {
   uint32_t first, end, serial, generation;
   int tool;
   unsigned segments;
+  bool machine;
 } wm_span_t;
 
 bool wm_map_init(void);
@@ -26,6 +27,9 @@ void wm_map_free(void);
 void wm_map_detach(void);
 void wm_map_add(uint32_t ms, uint32_t frame_id, int tool, const int32_t *xyz,
                 int feed, int16_t s10, bool timed);
+/* Isolated machine-coordinate spans allow T0 and F0 during manual moves. */
+void wm_map_machine(uint32_t ms, uint32_t frame_id, int tool, const int32_t *xyz,
+                    int feed, int16_t s10, bool timed);
 void wm_map_fft(const wm_spectrum_t *frame);
 /* serial=0 follows the currently recording tool/frame. */
 wm_span_t wm_map_span(uint32_t serial);

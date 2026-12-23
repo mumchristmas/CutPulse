@@ -10,7 +10,7 @@ typedef struct {
   int16_t temp, load[WM_AXES];
   int32_t pos[12];
   uint8_t state;
-  bool finished, plot, gap;
+  bool finished, plot, gap, machine; /* machine selects MCS for plotted points */
   char program[64], operation[64];
 } wm_observation_t;
 
@@ -88,7 +88,7 @@ typedef struct {
   enum wm_stage stage;
   enum wm_disk disk;
   unsigned serial, job, tool, page, pages, shown, total, part, free_mb;
-  bool partial, example;
+  bool partial, example, machine;
   char program[64], title[64];
   union {
     struct {
