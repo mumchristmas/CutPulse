@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "preview.png"
+    },
+    {
+      "action": "tap",
+      "x": 396,
+      "y": 30,
+      "callbacks": [
+        "badge"
+      ],
+      "max_frames": 16
+    },
+    {
+      "action": "wait",
+      "frames": 50
+    },
+    {
+      "action": "screenshot",
+      "file": "recording.png"
+    },
+    {
+      "action": "tap",
+      "x": 401,
+      "y": 428,
+      "callbacks": [
+        "link"
+      ],
+      "max_frames": 16
+    },
+    {
+      "action": "screenshot",
+      "file": "link.png"
+    },
+    {
+      "action": "tap",
+      "x": 69,
+      "y": 428,
+      "callbacks": [
+        "load"
+      ],
+      "max_frames": 16
+    },
+    {
+      "action": "wait",
+      "frames": 145
+    },
+    {
+      "action": "screenshot",
+      "file": "second.png"
+    },
+    {
+      "action": "tap",
+      "x": 396,
+      "y": 30,
+      "callbacks": [
+        "badge"
+      ],
+      "max_frames": 16
+    },
+    {
+      "action": "screenshot",
+      "file": "saving.png"
+    },
+    {
+      "action": "wait",
+      "frames": 65
+    },
+    {
+      "action": "screenshot",
+      "file": "saved.png"
+    },
+    {
+      "action": "tap",
+      "x": 290,
+      "y": 433,
+      "callbacks": [
+        "map"
+      ],
+      "max_frames": 16
+    },
+    {
+      "action": "tap",
+      "x": 400,
+      "y": 30,
+      "callbacks": [
+        "badge"
+      ],
+      "max_frames": 16
+    },
+    {
+      "action": "wait",
+      "frames": 17
+    },
+    {
+      "action": "screenshot",
+      "file": "file.png"
+    },
+    {
+      "action": "tap",
+      "x": 235,
+      "y": 150,
+      "callbacks": [
+        "pick0"
+      ],
+      "max_frames": 16
+    },
+    {
+      "action": "wait",
+      "frames": 20
+    },
+    {
+      "action": "screenshot",
+      "file": "operations.png"
+    }
+  ]
+}

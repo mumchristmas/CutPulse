@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "action": "tap",
+      "x": 284,
+      "y": 430,
+      "callbacks": [
+        "map"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "spindle.png"
+    },
+    {
+      "action": "tap",
+      "x": 180,
+      "y": 370,
+      "callbacks": [
+        "mapfeed"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "feed.png"
+    },
+    {
+      "action": "tap",
+      "x": 290,
+      "y": 370,
+      "callbacks": [
+        "maprms"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "rms.png"
+    },
+    {
+      "action": "tap",
+      "x": 404,
+      "y": 370,
+      "callbacks": [
+        "mapfft"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "fft.png"
+    },
+    {
+      "action": "tap",
+      "x": 252,
+      "y": 163
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "point.png"
+    },
+    {
+      "action": "drag",
+      "x1": 212,
+      "y1": 170,
+      "x2": 326,
+      "y2": 212
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "rotate.png"
+    },
+    {
+      "action": "tap",
+      "x": 424,
+      "y": 85,
+      "callbacks": [
+        "resetview"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "reset.png"
+    },
+    {
+      "action": "drag",
+      "x1": 449,
+      "x2": 449,
+      "y1": 220,
+      "y2": 145
+    },
+    {
+      "action": "wait",
+      "frames": 13
+    },
+    {
+      "action": "screenshot",
+      "file": "zoom.png"
+    },
+    {
+      "action": "drag",
+      "x1": 449,
+      "x2": 449,
+      "y1": 134,
+      "y2": 236
+    },
+    {
+      "action": "wait",
+      "frames": 13
+    },
+    {
+      "action": "screenshot",
+      "file": "reduce.png"
+    },
+    {
+      "action": "tap",
+      "x": 423,
+      "y": 84,
+      "callbacks": [
+        "resetview"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "tap",
+      "x": 72,
+      "y": 370,
+      "callbacks": [
+        "mapload"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "tap",
+      "x": 72,
+      "y": 370,
+      "callbacks": [
+        "mapload"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "peak.png"
+    },
+    {
+      "action": "tap",
+      "x": 180,
+      "y": 430,
+      "callbacks": [
+        "audio"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "audio.png"
+    },
+    {
+      "action": "tap",
+      "x": 406,
+      "y": 430,
+      "callbacks": [
+        "link"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "link.png"
+    },
+    {
+      "action": "tap",
+      "x": 76,
+      "y": 430,
+      "callbacks": [
+        "load"
+      ],
+      "max_frames": 20
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "load.png"
+    }
+  ]
+}

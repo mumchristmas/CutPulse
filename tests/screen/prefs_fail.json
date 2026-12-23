@@ -1,0 +1,62 @@
+{
+ "schema_version": 1,
+ "steps": [
+  {
+   "action": "tap",
+   "x": 403,
+   "y": 432,
+   "callbacks": [
+    "link"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 307,
+   "y": 231,
+   "callbacks": [
+    "editrate"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 373,
+   "callbacks": [
+    "digit9"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 279,
+   "y": 430,
+   "callbacks": [
+    "applyprefs"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "wait",
+   "frames": 18
+  },
+  {
+   "action": "screenshot",
+   "file": "failed.png"
+  },
+  {
+   "action": "tap",
+   "x": 392,
+   "y": 29,
+   "callbacks": [
+    "cancelprefs"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "untouched.png"
+  }
+ ]
+}

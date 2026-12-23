@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "action": "tap",
+      "x": 294,
+      "y": 429,
+      "callbacks": [
+        "map"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "live.png"
+    },
+    {
+      "action": "tap",
+      "x": 395,
+      "y": 29,
+      "callbacks": [
+        "badge"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "tools.png"
+    },
+    {
+      "action": "tap",
+      "x": 240,
+      "y": 259,
+      "callbacks": [
+        "pick2"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "ops.png"
+    },
+    {
+      "action": "tap",
+      "x": 236,
+      "y": 149,
+      "callbacks": [
+        "pick0"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "full.png"
+    },
+    {
+      "action": "tap",
+      "x": 394,
+      "y": 32,
+      "callbacks": [
+        "badge"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "parts.png"
+    },
+    {
+      "action": "tap",
+      "x": 402,
+      "y": 368,
+      "callbacks": [
+        "pagedown"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "page2.png"
+    },
+    {
+      "action": "tap",
+      "x": 411,
+      "y": 368,
+      "callbacks": [
+        "pagedown"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "page3.png"
+    },
+    {
+      "action": "tap",
+      "x": 226,
+      "y": 144,
+      "callbacks": [
+        "pick0"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "last.png"
+    },
+    {
+      "action": "tap",
+      "x": 395,
+      "y": 370,
+      "callbacks": [
+        "mapfft"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "spectrum.png"
+    },
+    {
+      "action": "tap",
+      "x": 396,
+      "y": 28,
+      "callbacks": [
+        "badge"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "return.png"
+    },
+    {
+      "action": "tap",
+      "x": 398,
+      "y": 25,
+      "callbacks": [
+        "histback"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "returnops.png"
+    },
+    {
+      "action": "tap",
+      "x": 398,
+      "y": 25,
+      "callbacks": [
+        "histback"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "returntools.png"
+    },
+    {
+      "action": "tap",
+      "x": 398,
+      "y": 25,
+      "callbacks": [
+        "histback"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "wait",
+      "frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "returnlive.png"
+    }
+  ]
+}

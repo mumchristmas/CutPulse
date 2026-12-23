@@ -1,0 +1,367 @@
+{
+ "schema_version": 1,
+ "steps": [
+  {
+   "action": "tap",
+   "x": 403,
+   "y": 432,
+   "callbacks": [
+    "link"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "network.png"
+  },
+  {
+   "action": "tap",
+   "x": 303,
+   "y": 185,
+   "callbacks": [
+    "editaddr"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "start.png"
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 373,
+   "callbacks": [
+    "digit9"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 373,
+   "callbacks": [
+    "digit9"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 373,
+   "callbacks": [
+    "digit9"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 279,
+   "y": 430,
+   "callbacks": [
+    "applyprefs"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "badip.png"
+  },
+  {
+   "action": "tap",
+   "x": 73,
+   "y": 269,
+   "callbacks": [
+    "digit1"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 373,
+   "callbacks": [
+    "digit9"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 73,
+   "y": 321,
+   "callbacks": [
+    "digit4"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 405,
+   "y": 317,
+   "callbacks": [
+    "nextfield"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 321,
+   "callbacks": [
+    "digit6"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 184,
+   "y": 321,
+   "callbacks": [
+    "digit5"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 184,
+   "y": 321,
+   "callbacks": [
+    "digit5"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 269,
+   "callbacks": [
+    "digit3"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 321,
+   "callbacks": [
+    "digit6"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 279,
+   "y": 430,
+   "callbacks": [
+    "applyprefs"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "badport.png"
+  },
+  {
+   "action": "tap",
+   "x": 295,
+   "y": 269,
+   "callbacks": [
+    "digit3"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 406,
+   "y": 373,
+   "callbacks": [
+    "digit0"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 406,
+   "y": 373,
+   "callbacks": [
+    "digit0"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 406,
+   "y": 373,
+   "callbacks": [
+    "digit0"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 73,
+   "y": 269,
+   "callbacks": [
+    "digit1"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 405,
+   "y": 317,
+   "callbacks": [
+    "nextfield"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 184,
+   "y": 269,
+   "callbacks": [
+    "digit2"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 73,
+   "y": 269,
+   "callbacks": [
+    "digit1"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 279,
+   "y": 430,
+   "callbacks": [
+    "applyprefs"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "badrate.png"
+  },
+  {
+   "action": "tap",
+   "x": 184,
+   "y": 373,
+   "callbacks": [
+    "digit8"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "adaptive.png"
+  },
+  {
+   "action": "tap",
+   "x": 279,
+   "y": 430,
+   "callbacks": [
+    "applyprefs"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "wait",
+   "frames": 18
+  },
+  {
+   "action": "screenshot",
+   "file": "saved.png"
+  },
+  {
+   "action": "tap",
+   "x": 307,
+   "y": 231,
+   "callbacks": [
+    "editrate"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 73,
+   "y": 373,
+   "callbacks": [
+    "digit7"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 402,
+   "y": 178,
+   "callbacks": [
+    "fixedrate"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "fixed.png"
+  },
+  {
+   "action": "tap",
+   "x": 279,
+   "y": 430,
+   "callbacks": [
+    "applyprefs"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "wait",
+   "frames": 18
+  },
+  {
+   "action": "screenshot",
+   "file": "savedef.png"
+  },
+  {
+   "action": "tap",
+   "x": 303,
+   "y": 185,
+   "callbacks": [
+    "editaddr"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "tap",
+   "x": 94,
+   "y": 426,
+   "callbacks": [
+    "defaults"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "screenshot",
+   "file": "defaults.png"
+  },
+  {
+   "action": "tap",
+   "x": 279,
+   "y": 430,
+   "callbacks": [
+    "applyprefs"
+   ],
+   "max_frames": 15
+  },
+  {
+   "action": "wait",
+   "frames": 18
+  },
+  {
+   "action": "screenshot",
+   "file": "restored.png"
+  }
+ ]
+}

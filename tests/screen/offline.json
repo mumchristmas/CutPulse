@@ -1,0 +1,9 @@
+{"schema_version":1,"steps":[
+{"action":"screenshot","file":"wifi.png"},
+{"action":"tap","x":220,"y":300,"callbacks":["demo"],"max_frames":5},
+{"action":"screenshot","file":"before.png"},
+{"action":"tap","x":93,"y":432,"callbacks":["load"],"max_frames":95},
+{"action":"screenshot","file":"after.png"},
+{"action":"tap","x":385,"y":433,"callbacks":["link"]},
+{"action":"screenshot","file":"status.png"}
+]}

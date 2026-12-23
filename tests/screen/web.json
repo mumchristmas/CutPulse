@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "action": "tap",
+      "x": 404,
+      "y": 431,
+      "callbacks": [
+        "link"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "network.png"
+    },
+    {
+      "action": "tap",
+      "x": 370,
+      "y": 378,
+      "callbacks": [
+        "webopen"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "qr.png"
+    },
+    {
+      "action": "tap",
+      "x": 395,
+      "y": 31,
+      "callbacks": [
+        "webback"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "enabled.png"
+    },
+    {
+      "action": "tap",
+      "x": 374,
+      "y": 374,
+      "callbacks": [
+        "webopen"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "tap",
+      "x": 224,
+      "y": 432,
+      "callbacks": [
+        "webtoggle"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "closed.png"
+    },
+    {
+      "action": "tap",
+      "x": 216,
+      "y": 428,
+      "callbacks": [
+        "webtoggle"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "again.png"
+    },
+    {
+      "action": "tap",
+      "x": 396,
+      "y": 31,
+      "callbacks": [
+        "webback"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "tap",
+      "x": 181,
+      "y": 431,
+      "callbacks": [
+        "audio"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "audio.png"
+    }
+  ]
+}

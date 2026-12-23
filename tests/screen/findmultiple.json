@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "action": "tap",
+      "x": 403,
+      "y": 432,
+      "callbacks": [
+        "link"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "network.png"
+    },
+    {
+      "action": "tap",
+      "x": 375,
+      "y": 139,
+      "callbacks": [
+        "findmachine"
+      ],
+      "max_frames": 25
+    },
+    {
+      "action": "screenshot",
+      "file": "response.png"
+    },
+    {
+      "action": "wait",
+      "frames": 20
+    },
+    {
+      "action": "screenshot",
+      "file": "result.png"
+    },
+    {
+      "action": "tap",
+      "x": 252,
+      "y": 30,
+      "callbacks": [
+        "nextpeer"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "second.png"
+    },
+    {
+      "action": "tap",
+      "x": 279,
+      "y": 430,
+      "callbacks": [
+        "applyprefs"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "selected.png"
+    }
+  ]
+}

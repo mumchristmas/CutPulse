@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "action": "screenshot",
+      "file": "offline.png"
+    },
+    {
+      "action": "tap",
+      "x": 220,
+      "y": 300,
+      "callbacks": [
+        "demo"
+      ],
+      "max_frames": 15
+    },
+    {
+      "action": "screenshot",
+      "file": "demo.png"
+    },
+    {
+      "action": "tap",
+      "x": 395,
+      "y": 29,
+      "callbacks": [
+        "badge"
+      ]
+    },
+    {
+      "action": "screenshot",
+      "file": "exit.png"
+    },
+    {
+      "action": "tap",
+      "x": 186,
+      "y": 431,
+      "callbacks": [
+        "audio"
+      ],
+      "max_frames": 95
+    },
+    {
+      "action": "screenshot",
+      "file": "sound.png"
+    },
+    {
+      "action": "tap",
+      "x": 229,
+      "y": 370,
+      "callbacks": [
+        "pause"
+      ]
+    },
+    {
+      "action": "screenshot",
+      "file": "paused.png"
+    },
+    {
+      "action": "tap",
+      "x": 223,
+      "y": 362,
+      "callbacks": [
+        "pause"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "tap",
+      "x": 380,
+      "y": 366,
+      "callbacks": [
+        "mic"
+      ],
+      "max_frames": 465
+    },
+    {
+      "action": "screenshot",
+      "file": "meter.png"
+    },
+    {
+      "action": "tap",
+      "x": 389,
+      "y": 435,
+      "callbacks": [
+        "link"
+      ]
+    },
+    {
+      "action": "screenshot",
+      "file": "network.png"
+    },
+    {
+      "action": "tap",
+      "x": 90,
+      "y": 431,
+      "callbacks": [
+        "load"
+      ]
+    },
+    {
+      "action": "screenshot",
+      "file": "return.png"
+    }
+  ]
+}

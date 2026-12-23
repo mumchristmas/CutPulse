@@ -1,0 +1,8 @@
+{"schema_version":1,"steps":[
+{"action":"tap","x":100,"y":425,"callbacks":["load"],"max_frames":120},
+{"action":"screenshot","file":"live.png"},
+{"action":"tap","x":403,"y":430,"callbacks":["link"]},
+{"action":"screenshot","file":"rates.png"},
+{"action":"tap","x":94,"y":431,"callbacks":["load"],"max_frames":610},
+{"action":"screenshot","file":"loss.png"}
+]}

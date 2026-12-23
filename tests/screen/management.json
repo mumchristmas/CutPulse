@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "action": "tap",
+      "x": 288,
+      "y": 425,
+      "callbacks": [
+        "map"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "tap",
+      "x": 391,
+      "y": 32,
+      "callbacks": [
+        "badge"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "entry.png"
+    },
+    {
+      "action": "tap",
+      "x": 95,
+      "y": 30,
+      "callbacks": [
+        "openmgr"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "list.png"
+    },
+    {
+      "action": "tap",
+      "x": 405,
+      "y": 140,
+      "callbacks": [
+        "trash0"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "one.png"
+    },
+    {
+      "action": "tap",
+      "x": 119,
+      "y": 415,
+      "callbacks": [
+        "keepjobs"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "cancel.png"
+    },
+    {
+      "action": "tap",
+      "x": 239,
+      "y": 33,
+      "callbacks": [
+        "mgrmulti"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "tap",
+      "x": 405,
+      "y": 85,
+      "callbacks": [
+        "mgrpage"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "selected.png"
+    },
+    {
+      "action": "tap",
+      "x": 398,
+      "y": 427,
+      "callbacks": [
+        "mgrnewer"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "tap",
+      "x": 141,
+      "y": 142,
+      "callbacks": [
+        "job0"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "page2.png"
+    },
+    {
+      "action": "tap",
+      "x": 248,
+      "y": 32,
+      "callbacks": [
+        "mgrmulti"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "confirm.png"
+    },
+    {
+      "action": "tap",
+      "x": 388,
+      "y": 306,
+      "callbacks": [
+        "reviewnext"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "confirm2.png"
+    },
+    {
+      "action": "tap",
+      "x": 395,
+      "y": 36,
+      "callbacks": [
+        "reviewback"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "return.png"
+    },
+    {
+      "action": "tap",
+      "x": 224,
+      "y": 33,
+      "callbacks": [
+        "mgrmulti"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "tap",
+      "x": 355,
+      "y": 417,
+      "callbacks": [
+        "purgejobs"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "remaining.png"
+    },
+    {
+      "action": "tap",
+      "x": 414,
+      "y": 137,
+      "callbacks": [
+        "trash0"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "confirmone.png"
+    },
+    {
+      "action": "tap",
+      "x": 365,
+      "y": 413,
+      "callbacks": [
+        "purgejobs"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "onlyone.png"
+    },
+    {
+      "action": "tap",
+      "x": 141,
+      "y": 142,
+      "callbacks": [
+        "job0"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "tools.png"
+    },
+    {
+      "action": "tap",
+      "x": 127,
+      "y": 145,
+      "callbacks": [
+        "pick0"
+      ],
+      "max_frames": 18
+    },
+    {
+      "action": "wait",
+      "frames": 14
+    },
+    {
+      "action": "screenshot",
+      "file": "ops.png"
+    }
+  ]
+}
