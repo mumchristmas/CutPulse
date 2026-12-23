@@ -17,11 +17,6 @@ static void reset(void) {
   fft.primed = false;
   v.audio = (wm_audio_t){.ready = true, .session = v.audio.session + 1};
 }
-static bool test(void) {
-  reset();
-  v.audio.testing = true;
-  return true;
-}
 static void preview(bool enable) {
   if (enable) {
     reset();
@@ -83,7 +78,7 @@ static void sample(wm_metrics_t *out) {
   v.now_ms += 100;
   wm_history_pump(v.now_ms);
   wm_audio_t *a = &v.audio;
-  a->listening = a->testing || a->preview || wm_history_recording();
+  a->listening = a->preview || wm_history_recording();
   if (a->listening) {
     unsigned n = a->blocks++;
     int hz = n % 80 < 25 ? 1000 : n % 80 < 48 ? 3500 : 6000;
@@ -100,8 +95,6 @@ static void sample(wm_metrics_t *out) {
         a->peak10 = f->rms10;
     } else
       a->level10[0] = a->peak10 = -960;
-    if (a->testing && a->blocks == WM_BLOCKS)
-      a->testing = false;
   }
   if (getenv("WM_SIM_BATCH")) {
     /* Repeat one facing pass with a small idle gap. Only a gated recorder
@@ -170,11 +163,13 @@ esp_gsp_err_t gsp_bridge_app_init(esp_gsp_handle_t ui) {
     v.wifi = false;
     v.state = WM_UNCONFIGURED;
   }
-  return dashboard_create(ui,
-                          (dashboard_source_t){sample, test, preview, fetch,
-                                               configure, mock_access,
-                                               find_peers},
-                          &controller);
+  dashboard_source_t source = {.sample = sample,
+                               .preview = preview,
+                               .spectrum = fetch,
+                               .configure = configure,
+                               .access = mock_access,
+                               .discover = find_peers};
+  return dashboard_create(ui, source, &controller);
 }
 void gsp_bridge_app_deinit(esp_gsp_handle_t ui) {
   dashboard_destroy(controller);

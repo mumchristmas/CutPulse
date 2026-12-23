@@ -6,7 +6,6 @@
 typedef struct dashboard dashboard_t;
 typedef struct {
   void (*sample)(wm_metrics_t *out);
-  bool (*meter_test)(void);
   void (*preview)(bool enable);
   bool (*spectrum)(uint32_t session, uint32_t index, wm_spectrum_t *out);
   bool (*configure)(const wm_settings_t *settings);

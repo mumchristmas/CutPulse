@@ -447,18 +447,34 @@ static void update_waterfall(dashboard_t *d, const wm_audio_t *a) {
   if (dirty)
     check(d, esp_gsp_canvas_invalidate(d->ui, B(METER)));
 }
+/* The sound page can only control live monitoring. A batch or an Iris
+ * microphone diagnostic owns the audio worker until it finishes. */
+static const char *audio_lock(const dashboard_t *d) {
+  const wm_audio_t *a = &d->view.audio;
+  if (a->fault)
+    return "设备异常";
+  if (d->batch.state == REC_SAVING)
+    return "保存中";
+  if (d->batch.state == REC_RUNNING)
+    return "记录中";
+  if (a->testing)
+    return "测试中";
+  if (!a->ready)
+    return "正在准备";
+  return NULL;
+}
+
 static void audio_view(dashboard_t *d) {
   const wm_audio_t *a = &d->view.audio;
-  bool auto_run = d->batch.state == REC_RUNNING ||
-                  (a->listening && !a->preview && !a->testing);
+  const char *locked = audio_lock(d);
   update_waterfall(d, a);
-  const char *state = a->fault           ? "故障"
-                      : a->spectrum_full ? "频谱满"
-                      : a->clipped       ? "削波"
-                      : a->testing       ? "测试中"
-                      : auto_run         ? "加工监听"
-                      : d->preview       ? "实时预览"
-                                         : "已暂停";
+  const char *state = a->fault                     ? "故障"
+                      : !locked && !d->preview     ? "已暂停"
+                      : a->spectrum_full           ? "频谱满"
+                      : a->clipped                 ? "削波"
+                      : d->batch.state == REC_RUNNING ? "加工监听"
+                      : locked                     ? locked
+                                                   : "实时频谱";
   label(d, B(MICSTATE), "%s", state);
   if (a->blocks) {
     label(d, B(LEVEL), "%.1f", a->level10[(a->blocks - 1) % WM_BLOCKS] / 10.);
@@ -477,20 +493,8 @@ static void audio_view(dashboard_t *d) {
   else
     label(d, B(CLIP), "未触发");
   label(d, B(PAUSELABEL), "%s",
-        a->fault     ? "设备异常"
-        : auto_run   ? "记录中"
-        : a->testing ? "测试中"
-        : d->preview ? "暂停预览"
-                     : "继续预览");
-  if (a->testing)
-    label(d, B(MICLABEL), "%.1f 秒",
-          (a->blocks < WM_BLOCKS ? WM_BLOCKS - a->blocks : 0) / 10.);
-  else
-    label(d, B(MICLABEL), "%s",
-          a->fault    ? "设备异常"
-          : !a->ready ? "正在准备"
-          : auto_run  ? "加工中"
-                      : "8 秒测试");
+        locked ? locked : d->preview ? "暂停频谱" : "继续频谱");
+  tint(d, B(PAUSE_BG), locked ? 0x131f2d : d->preview ? 0x1c3042 : 0x125349);
 }
 static void edit_view(dashboard_t *d) {
   static const uint16_t bg[] = {B(EDIT0_BG), B(EDIT1_BG), B(EDIT2_BG),
@@ -1172,16 +1176,10 @@ static void action(esp_gsp_handle_t ui, const esp_gsp_event_t *event,
     d->demo_ticks = 0;
   } else if (gsp_dash_event_is_badge(event) && d->demo) {
     d->demo = false;
-  } else if (gsp_dash_event_is_mic(event) || gsp_dash_event_is_pause(event)) {
-    if (d->page != AUDIO || d->view.audio.testing || wm_history_recording() ||
-        (d->view.audio.listening && !d->view.audio.preview))
+  } else if (gsp_dash_event_is_pause(event)) {
+    if (d->page != AUDIO || audio_lock(d) || wm_history_recording())
       return;
-    if (gsp_dash_event_is_mic(event)) {
-      if (!d->source.meter_test())
-        return;
-      d->preview = false;
-    } else
-      d->preview = !d->preview;
+    d->preview = !d->preview;
     d->source.preview(d->preview);
   } else {
     enum page old = d->page;
@@ -1223,7 +1221,7 @@ static void action(esp_gsp_handle_t ui, const esp_gsp_event_t *event,
 }
 esp_gsp_err_t dashboard_create(esp_gsp_handle_t ui, dashboard_source_t source,
                                dashboard_t **out) {
-  if (!ui || !out || !source.sample || !source.meter_test || !source.preview ||
+  if (!ui || !out || !source.sample || !source.preview ||
       !source.spectrum || !source.configure || !source.discover)
     return ESP_GSP_ERR_INVALID_ARG;
   *out = NULL;

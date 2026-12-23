@@ -65,9 +65,12 @@ esp_err_t board_screen_start(void) {
   if (esp_gsp_esp_lcd_start(&config, &display, &screen.ui) != ESP_GSP_OK)
     return ESP_FAIL;
   ESP_ERROR_CHECK_WITHOUT_ABORT(iris_screen_mirror_attach(screen.ui));
-  dashboard_source_t source = {
-      capture_snapshot,  capture_meter_test, capture_preview, capture_spectrum,
-      capture_configure, wm_access,          capture_discover};
+  dashboard_source_t source = {.sample = capture_snapshot,
+                               .preview = capture_preview,
+                               .spectrum = capture_spectrum,
+                               .configure = capture_configure,
+                               .access = wm_access,
+                               .discover = capture_discover};
   screen.init = dashboard_create(screen.ui, source, &screen.dashboard);
   ESP_ERROR_CHECK_WITHOUT_ABORT(
       esp_iris_rpc_register(100, 5, diagnostics, NULL));

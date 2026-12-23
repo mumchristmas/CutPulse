@@ -86,7 +86,6 @@ static bool start_test(bool meter_only) {
   xTaskNotifyGive(mic.worker);
   return true;
 }
-bool capture_meter_test(void) { return start_test(true); }
 
 static void start_window(void) {
   mic.fft->primed = false;
@@ -302,6 +301,17 @@ static esp_err_t rpc(const esp_iris_rpc_request_t *req, uint8_t *out,
         cap = 960;
       *size = cap > end - offset ? end - offset : cap;
       memcpy(out, mic.wmb + offset, *size);
+      return ESP_OK;
+    }
+    /* Meter-only diagnostics leave the event clip intact. Require an idle
+     * preview so the completed spectrum stays available for readback. */
+    if (n == 1 && p[0] == 10) {
+      if (!cap)
+        return ESP_ERR_INVALID_SIZE;
+      if (mic.preview || !start_test(true))
+        return ESP_ERR_INVALID_STATE;
+      out[0] = p[0];
+      *size = 1;
       return ESP_OK;
     }
     if (n == 1 && (p[0] == 7 || p[0] == 9)) {

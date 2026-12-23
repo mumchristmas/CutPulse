@@ -28,6 +28,40 @@
     },
     {
       "action": "tap",
+      "x": 186,
+      "y": 431,
+      "callbacks": [
+        "audio"
+      ],
+      "max_frames": 24
+    },
+    {
+      "action": "wait",
+      "frames": 12
+    },
+    {
+      "action": "screenshot",
+      "file": "monitor.png"
+    },
+    {
+      "action": "tap",
+      "x": 380,
+      "y": 365,
+      "callbacks": [
+        "pause"
+      ],
+      "max_frames": 16
+    },
+    {
+      "action": "wait",
+      "frames": 18
+    },
+    {
+      "action": "screenshot",
+      "file": "still-recording.png"
+    },
+    {
+      "action": "tap",
       "x": 401,
       "y": 428,
       "callbacks": [

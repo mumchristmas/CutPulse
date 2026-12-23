@@ -65,17 +65,12 @@
       "max_frames": 18
     },
     {
-      "action": "tap",
-      "x": 380,
-      "y": 366,
-      "callbacks": [
-        "mic"
-      ],
-      "max_frames": 465
+      "action": "wait",
+      "frames": 38
     },
     {
       "action": "screenshot",
-      "file": "meter.png"
+      "file": "resumed.png"
     },
     {
       "action": "tap",

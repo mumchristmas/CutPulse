@@ -54,6 +54,24 @@ elif cmd=='show':screenshot(sys.argv[3])
 elif cmd=='status':
     print(rpc(100,4,b'\0').decode())
     print(rpc(100,2,b'').decode())
+elif cmd in ('rolling', 'frozen'):
+    # Read-only checks. A paused codec may finish one in-flight block.
+    def snapshot():
+        job=dict(word.split("=", 1) for word in rpc(100,4,b'\x07').decode().split())
+        assert job['rec'] in ('0','3') and job['writing']=='0',job
+        return dict((k,int(v)) for k,v in
+                    (word.split('=') for word in rpc(100,4,b'\0').decode().split()))
+    first=snapshot()
+    time.sleep(9 if cmd=='rolling' else 1)
+    last=snapshot()
+    for key in ('session','events','pcm','wmb'):
+        assert first[key]==last[key],(key,first[key],last[key])
+    delta=last['frames']-first['frames']
+    if cmd=='rolling':
+        assert delta>80,delta
+    else:
+        assert delta==0,delta
+    print(cmd,first['session'],first['frames'],last['frames'],'delta',delta)
 elif cmd=='levels':
     raw=rpc(100,3,b'')
     if len(raw)==960:
@@ -62,7 +80,7 @@ elif cmd=='levels':
         (out/'levels.json').write_text(json.dumps(rows))
     else: print(raw.decode())
 elif cmd=='tones':
-    # Run only when the meter-test button is visible in the live sound view.
+    # Open Sound and pause first so the diagnostic is not replaced by live FFT.
     import wave,math,tempfile
     state=rpc(100,4,b'\0').decode()
     assert 'active=0' in state and 'state=2 ' in state,state
@@ -74,7 +92,8 @@ elif cmd=='tones':
                 w.writeframes(b'\0\0'*4800)
                 n=20480
                 w.writeframes(b''.join(struct.pack('<h',round(volume*math.sin(2*math.pi*hz*i/16000)*min(1,i/512,(n-1-i)/512))) for i in range(n)))
-        tap(385,370)
+        if rpc(100,4,b'\x0a') != b'\x0a':
+            raise RuntimeError('Meter diagnostic not acknowledged')
         t=time.monotonic()
         play=subprocess.Popen(['afplay',str(path)])
         time.sleep(2.7)

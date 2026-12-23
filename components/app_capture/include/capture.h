@@ -8,8 +8,6 @@ void capture_snapshot(wm_metrics_t *out);
 /* Queue one local edit. Completion is published through the UI snapshot. */
 bool capture_discover(void);
 bool capture_configure(const wm_settings_t *value);
-/* Offline only. Does not write the event clip. */
-bool capture_meter_test(void);
-/* Preview never feeds the event gate. A running machine always has priority. */
+/* Preview never feeds the event gate. Manual recording always has priority. */
 void capture_preview(bool enable);
 bool capture_spectrum(uint32_t session, uint32_t index, wm_spectrum_t *frame);
