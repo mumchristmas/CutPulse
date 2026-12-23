@@ -10,3 +10,7 @@
 *.mp3 binary
 *.bin binary
 *.gspb binary
+
+# Generated offline pages include embedded binary assets.
+docs/demo.html -diff linguist-generated=true
+docs/device.html -diff linguist-generated=true
