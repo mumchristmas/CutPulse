@@ -1,6 +1,8 @@
-![WM-100 Mosaico · 五轴加工监测与回放](docs/cover.png)
+![CutPulse 切削脉搏 · 加工监测与刀路回放](docs/cover.png)
 
-**在机床旁看负载，回到刀路上找峰值。** ESP-Mosaico 通过局域网只读连接 WM-100，把主轴负载、进给和板载麦克风的频谱对齐到刀尖位置。整批记录存在板上，加工时无需电脑。
+**CutPulse 切削脉搏** 把主轴负载、进给和切削声谱标在刀路上。点选一个刀位，就能回看那一刻的加工数据。整批记录保存在设备上，加工时无需电脑。
+
+当前支持 **WM-100**，运行于 **ESP-Mosaico**，通过局域网只读连接机床。
 
 [**刀路回放**](docs/demo.html?raw=true) · [**设备外观**](docs/device.html?raw=true) · [使用指南](docs/guide.md) · [固件发布](https://github.com/mumchristmas/wm-100-mosaico/releases)
 
