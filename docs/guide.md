@@ -1,4 +1,4 @@
-# CutPulse 切削脉搏使用指南
+# CutPulse 切脉使用指南
 
 [回到首页](../README.md) · [固件版本](../version.txt) · [试用轴承座板示例](demo.html?raw=true)
 

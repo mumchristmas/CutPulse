@@ -8,7 +8,7 @@ CutPulse 当前运行在 ESP-Mosaico 上，适配 WM-100。应用的版本独立
 - ESP-IDF 读取该文件生成应用描述符。实板直接显示运行中应用的版本，模拟器和 Iris 打包工具读取相同来源。Git 标签为 `v<版本>`，离线查看器随固件一同打包。
 - WMJ1、WME2、WMT1 和 WMB1 是数据格式标识。仅在对应二进制布局变化时调整。历史 WMJ 保持 192 字节帧布局。
 
-产品名为 CutPulse（切削脉搏）。机型、硬件平台与产品名分别标识。用户下载的固件命名为 `cutpulse-mosaico-v<版本>.irisfw`，查看器为 `cutpulse-wmj-viewer-v<版本>.html`。仓库地址保持不变。为兼容既有安装，构建工程 ID、USB 标识、NVS 命名空间与 `/nand/wm100` 目录继续沿用原标识。WMJ 文件格式不变。
+产品名为 CutPulse（切脉）。机型、硬件平台与产品名分别标识。用户下载的固件命名为 `cutpulse-mosaico-v<版本>.irisfw`，查看器为 `cutpulse-wmj-viewer-v<版本>.html`。仓库地址保持不变。为兼容既有安装，构建工程 ID、USB 标识、NVS 命名空间与 `/nand/wm100` 目录继续沿用原标识。WMJ 文件格式不变。
 
 ## 构建环境
 
