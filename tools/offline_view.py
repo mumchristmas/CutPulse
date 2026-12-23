@@ -42,7 +42,7 @@ input.onchange=async()=>{
     set("integrity",fmt(data.frames)+" 帧 · "+fmt(data.checked)+" 条记录通过 CRC 校验 · 坐标单位 mm");
     const messages=[];
     if(!data.end||data.partial) messages.push("记录不完整，已显示连续通过校验的部分。");
-    if(new Set(data.parts.map(p=>p.ref)).size>1) messages.push("含多个坐标系，建议分工序查看。");
+    coordinateWarnings(data,messages);
     tell(messages.join(" "));
     $("record").hidden=$("viewer").hidden=false;$("blank").hidden=true;
     chooseTool(-1);

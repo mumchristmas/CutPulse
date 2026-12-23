@@ -1,6 +1,6 @@
 "use strict";
 // WMJ1 is an immutable stream of 192-byte records, little endian.
-// Read plot coordinates only from CRC-verified samples with the PLOT bit.
+// Validate the on-disk counts before deriving any legacy display points.
 const stride = 192, HEAD = 0x314a4d57;
 const table = Uint32Array.from({length:256}, (_,i) => {
   for (let k=0;k<8;k++) i=(i>>>1)^((i&1)?0xedb88320:0);
@@ -20,21 +20,24 @@ function parse(buffer, id) {
     throw Error("文件头校验失败，已停止预览。可下载原始文件检查。");
   const rows = Math.floor(a.length/stride);
   const offsets = new Uint32Array(rows), parts = [], section = new Uint32Array(rows);
+  let mcs=0, sawPlot=false;
   let count=0, frames=0, indices=0, end=false, partial=false, loss=0, gap=0, checked=1;
   for (let i=stride;i+stride<=a.length;i+=stride) {
     if (!valid(i)) break;
     const kind=u32(i)-HEAD;
     if (kind===1 && !indices) {
-      parts.push({start:count, n:0, tool:u32(i+20), ref:u32(i+16),
+      parts.push({start:count, n:0, mcs:0, tool:u32(i+20), ref:u32(i+16),
                   opLine:u32(i+24), run:u32(i+96), program:name(i+100),
                   name:name(i+32)||("L"+u32(i+28))});
     } else if (kind===2 && !indices) {
       const flags=a[i+187], op=parts[parts.length-1];
       if (flags&1) {
+        sawPlot=true;
         if (!op || u16(i+182)!==op.tool) break;
         section[count]=parts.length-1;
         offsets[count++]=i;
         op.n++;
+        if (flags&8) {op.mcs++;mcs++;}
       }
       if (flags&2) gap++;
       frames++;
@@ -50,7 +53,36 @@ function parse(buffer, id) {
     } else break;
     checked++;
   }
-  const xyz=(i,k)=>i32(i+4+4*k)/1000;
+  // HEAD byte 80 bit 0 marks files whose writer decides all plot eligibility.
+  // Older sectionless jobs retained motion in ordinary frames. Reuse the
+  // index arrays. Never compare positions across a gap or a tool change.
+  const plotCount=count;
+  if (!(a[80]&1) && !parts.length && !sawPlot) {
+    let previous=0, group=null;
+    const axes=[132,136,140,144,152]; // MCS XYZAC only
+    for (let i=stride;i<checked*stride;i+=stride) {
+      if (u32(i)!==HEAD+2) break;
+      const tool=u16(i+182), state=a[i+186], line=u32(i+124);
+      if (previous && u16(previous+182)!==tool) {previous=0;group=null;}
+      const probe=state===1 && tool===33 && !line && !u32(i+128) && u16(i+16)>0;
+      const manual=previous && !state && !line && !(a[i+187]&2) &&
+        !a[previous+186] && !u32(previous+124) &&
+        axes.some(k=>i32(i+k)!==i32(previous+k));
+      previous=i;
+      if (!probe && !manual) continue;
+      if (!group) {
+        group={start:count,n:0,mcs:0,tool,ref:0,opLine:"",run:0,name:"机械运动（旧档推断）"};
+        parts.push(group);
+      }
+      section[count]=parts.length-1;
+      offsets[count++]=i;
+      group.mcs++;group.n++;
+    }
+    mcs=count;
+  }
+  const inferred=count!==plotCount;
+  const isMCS=i=>inferred || !!(a[i+187]&8);
+  const xyz=(i,k)=>i32(i+(isMCS(i)?132:4)+4*k)/1000;
   function metric(i,m) {
     if (m===0) return i16(i+18)===-32768?NaN:i16(i+18)/10;
     if (m===1) return u16(i+16);
@@ -65,7 +97,15 @@ function parse(buffer, id) {
     if (repeated && op.run) op.name="第 "+op.run+" 轮 · "+op.name;
   }
   return {a,offsets,section,parts,frames,count,loss,gap,checked,partial,end,
+          plotCount,mcs,inferred,isMCS,machine:mcs>0 && mcs===count,
           xyz,metric,u16,u32,i16,i32,start:u32(8)};
+}
+
+function coordinateWarnings(d,messages) {
+  if (d.inferred) messages.push("旧记录 · 根据采样推断机械运动，无法确认测头触发点或实际切削。");
+  else if (d.mcs && d.mcs<d.count) messages.push("工件坐标和机械坐标分开显示，可切换查看。");
+  if (new Set(d.parts.filter(p=>p.n>p.mcs).map(p=>p.ref)).size>1)
+    messages.push("含多个工件坐标系，建议分工序查看。");
 }
 
 const $ = id=>document.getElementById(id);
@@ -223,12 +263,11 @@ async function openJob(j) {
     const warnings=[];
     if (!data.end) warnings.push("文件尾或记录校验不完整，仅读取连续通过校验的部分。");
     else if (data.partial) warnings.push("任务未完整结束或存在丢帧。");
-    if (new Set(data.parts.map(p=>p.ref)).size>1)
-      warnings.push("含不同坐标系，全部视图按原坐标叠放，建议按工序查看。");
+    coordinateWarnings(data,warnings);
     if (!data.count) warnings.push("没有可绘制的刀尖点，可下载原始文件。");
     tell(warnings.join(" "));
     if (!data.count) return;
-    set("integrity",fmt(data.frames)+" 帧  ·  "+data.parts.length+" 道工序  ·  "+
+    set("integrity",fmt(data.frames)+" 帧  ·  "+(data.inferred?0:data.parts.length)+" 道工序  ·  "+
         fmt(data.checked)+" 条记录通过 CRC 校验  ·  "+data.gap+" 个间断标记  ·  "+
         (data.end?"丢帧 "+data.loss:"尾部未确认")+"  ·  坐标单位 mm");
     $("viewer").hidden=false;
@@ -268,8 +307,10 @@ $("csv").onclick=()=>{
   const d=data;
   const cols=["ms","line","tool","operation_line","x_mm","y_mm","z_mm","feed_mm_min","S_pct",
               "rms_dBFS","peak_Hz","rpm","rtt_ms","gap"];
+  if (d.machine) cols.splice(4,3,"mcs_x_mm","mcs_y_mm","mcs_z_mm");
   const runs=d.parts.some(p=>p.run);
   for (let k=0;k<96;k++) cols.push("band_"+k+"_dBFS");
+  if (d.machine) cols.push("mcs_a_deg","mcs_c_deg","status","flags","inferred");
   if (runs) cols.push("run","section");
   const chunks=["\ufeff"+cols.join(",")+"\r\n"];
   let text="";
@@ -280,13 +321,14 @@ $("csv").onclick=()=>{
       d.metric(i,2),d.metric(i,3),d.u32(i+128),d.u16(i+184),+(!!(d.a[i+187]&2))];
     const audio=Number.isFinite(vals[9]);
     for (let k=0;k<96;k++) vals.push(audio?d.a[i+24+k]-96:"");
+    if (d.machine) vals.push(d.i32(i+144)/1000,d.i32(i+152)/1000,d.a[i+186],d.a[i+187],+d.inferred);
     if (runs) vals.push(op.run,d.section[idx]+1);
     text+=vals.map(x=>Number.isNaN(x)?"":x).join(",")+"\r\n";
     if (text.length>256000) { chunks.push(text);text=""; }
   }
   chunks.push(text);
   const suffix=$("ops").value!=="-1"?"-op"+(Number($("ops").value)+1):cut<0?"-all":"-T"+cut;
-  save(new Blob(chunks,{type:"text/csv;charset=utf-8"}),fileName(current).slice(0,8)+suffix+".csv");
+  save(new Blob(chunks,{type:"text/csv;charset=utf-8"}),fileName(current).slice(0,8)+(d.machine?"-mcs":"")+suffix+".csv");
 };
 // Idle tabs send nothing. Only interaction on the viewer extends the lease.
 function activity() {
@@ -299,15 +341,25 @@ for (const event of ["pointerdown","keydown","wheel"])
 
 function chooseTool(tool) {
   cut=tool;clear($("tools"));clear($("ops"));
-  const tools=[...new Set(data.parts.filter(p=>p.n).map(p=>p.tool))];
-  for (const t of [-1,...tools]) {
-    $("tools").append(button(t<0?"全部刀具":"T"+t,()=>chooseTool(t),t===cut));
+  const machine=data.machine;
+  if (data.mcs) {
+    for (const m of data.mcs===data.count?[true]:[false,true]) {
+      $("tools").append(button(m?"机械坐标 MCS":"工件坐标 WCS",()=>{
+        data.machine=m;chooseTool(-1);
+      },m===machine));
+    }
   }
-  const options=data.parts.map((p,i)=>({...p,i})).filter(p=>tool<0||p.tool===tool);
-  $("ops").add(new Option("全部工序  ·  "+options.length+" 道","-1"));
+  const groups=data.parts.map((p,i)=>({...p,i,n:machine?p.mcs:p.n-p.mcs})).filter(p=>p.n);
+  const tools=[...new Set(groups.map(p=>p.tool))];
+  const toolLabel=t=>t?"T"+t:"刀号未知";
+  for (const t of [-1,...tools]) {
+    $("tools").append(button(t<0?"全部刀具":toolLabel(t),()=>chooseTool(t),t===cut));
+  }
+  const options=groups.filter(p=>tool<0||p.tool===tool);
+  const all=machine?"全部轨迹  ·  "+options.length+" 段":"全部工序  ·  "+options.length+" 道";
+  $("ops").add(new Option(all,"-1"));
   for (const p of options) {
-    const opt=new Option("T"+p.tool+"　"+p.name+"  ·  "+fmt(p.n)+" 点",String(p.i));
-    opt.disabled=!p.n;
+    const opt=new Option(toolLabel(p.tool)+"　"+p.name+"  ·  "+fmt(p.n)+" 点",String(p.i));
     $("ops").add(opt);
   }
   filter();
@@ -320,15 +372,17 @@ function stat(id,value,unit) {
 let xyz,colors,center,limits;
 function filter() {
   const d=data, op=Number($("ops").value);
-  const selected=new Uint32Array(d.count);
+  const total=d.machine?d.mcs:d.count-d.mcs;
+  const selected=new Uint32Array(total);
   let n=0, audio=0, maxS=-Infinity, maxF=0;
   choice=0;
   const lo=[Infinity,Infinity,Infinity], hi=lo.map(x=>-x);
-  xyz=new Float32Array(3*d.count);
+  xyz=new Float32Array(3*total);
   for (let idx=0;idx<d.count;idx++) {
     const p=d.parts[d.section[idx]];
     if ((cut>=0 && p.tool!==cut)||(op>=0 && d.section[idx]!==op)) continue;
     const i=d.offsets[idx];
+    if (d.isMCS(i)!==d.machine) continue;
     selected[n]=idx;
     const s=d.metric(i,0);
     if (s>maxS) {maxS=s;choice=n;}
@@ -343,7 +397,7 @@ function filter() {
   visible=selected.subarray(0,n);
   if (!n) {tell("该刀具没有已校验的点。");return;}
   limits=[lo,hi];center=lo.map((v,i)=>(v+hi[i])/2);
-  stat("npoints",fmt(n),"/ "+fmt(d.count));
+  stat("npoints",fmt(n),"/ "+fmt(total));
   stat("peak",Number.isFinite(maxS)?maxS.toFixed(1):"—","%");
   stat("feed",fmt(maxF),"mm/min");
   stat("sounds",fmt(audio),"点");
@@ -558,12 +612,18 @@ function inspect(n) {
   $("prev").disabled=choice===0;$("next").disabled=choice===visible.length-1;
   const seconds=((data.u32(i+120)-data.start)>>>0)/1000;
   set("ordinal",fmt(choice+1)+" / "+fmt(visible.length));
-  set("opName","T"+op.tool+" · "+op.name+"  /  行 "+data.u32(i+124)+"  /  +"+seconds.toFixed(2)+" s");
+  const line=data.u32(i+124), tool=op.tool?"T"+op.tool:"刀号未知";
+  set("opName",tool+" · "+op.name+(line?"  /  行 "+line:"")+"  /  +"+seconds.toFixed(2)+" s");
   clear($("coords"));clear($("values"));
   function item(id,text) {
     const span=document.createElement("span");span.textContent=text;$(id).append(span);
   }
+  if (data.machine) item("coords","MCS");
   for(let k=0;k<3;k++)item("coords","XYZ"[k]+" "+data.xyz(i,k).toFixed(3));
+  if (data.machine) {
+    item("coords","A "+(data.i32(i+144)/1000).toFixed(3)+"°");
+    item("coords","C "+(data.i32(i+152)/1000).toFixed(3)+"°");
+  }
   for(let m=0;m<4;m++) {
     const v=data.metric(i,m), name=["S","F","RMS","主峰"][m];
     item("values",name+" "+(Number.isFinite(v)?v+" "+units[m]:"—"));
