@@ -39,3 +39,23 @@ python3 tools/release.py --tag "v$(cat version.txt)"
 2. 在没有采集或传输任务时用官方 [ESP-Iris 设备更新流程](https://github.com/esp-mosaico/esp-mosaico-utils/blob/main/mosaico-tools/docs/device-operations.md) 验证系统包。需要同时更新界面资源时使用 system-update。保留 Vibe Mode 和用户数据。单独的应用 bin 不含界面资源。
 3. 核对重启前后设备身份、运行中固件的 ELF SHA-256、版本、机床设置和历史记录。验证手动查找真的收到回复，重启能直连，并确认网页服务与采集默认关闭。
 4. 在相同提交创建对应 Git 标签并上传三份产物。下载端可执行 `shasum -a 256 --check SHA256SUMS`。发布说明分 Update 和 Fix。
+
+## 重新生成演示
+
+在仓库根目录运行 `python3 tools/demo.py` 生成设备内置数据，再运行 `python3 tools/showcase.py` 生成 [demo.html](demo.html)。演示使用同一组刀位和 96 频带数据，按平面、轮廓、通槽、沉孔、阶梯孔拆成五段。为展示刀位着色，省略了过渡移动、刀具半径补偿和实际加工时序。请勿将示例用作加工程序或选参依据。
+
+装有 Playwright 和 Chromium 的开发机可运行 `node tests/showcase.cjs`。测试会离线打开 HTML，逐点比对设备数据，检查五段 CSV、错误文件和恢复示例。可通过环境变量 `CHROMIUM` 指定浏览器路径。
+
+### 设备外观
+
+[设备展示页](device.html)使用自建外观模型和六张模拟器截图，支持离线查看。模型仅用于展示，尺寸、材料和背面标识经过简化。以下步骤独立于固件构建。建模脚本会新建 Blender 场景，请用单独的 Python 进程运行。
+
+```sh
+# Python 3.11, bpy 4.3.0, numpy 1.26.4, rsvg-convert, Node.js
+EXPORT=1 STEM=hero WIDTH=1450 SAMPLES=24 python3 tools/device/model.py
+STEM=seat LCD=map WIDTH=1300 SAMPLES=20 AX=-.44 AY=-.39 ROLL=5 LENS=122 DIST=217 python3 tools/device/model.py
+npm --prefix tools/device install
+npm --prefix tools/device run build
+```
+
+模型、渲染图和本地工程写入 `evidence/showcase/`。构建脚本把 GLB、截图和 Three.js 一起打包到 `docs/device.html`。在浏览器打开 `tools/device/cover.html` 和 `tools/device/stage.html`，按 2 倍像素比导出 main 元素，即可更新封面和轴承座板配图。
